@@ -1,0 +1,74 @@
+version: 1
+
+branches:
+  - workflows        # workflows n8n, Data Tables, comandos, emojis
+  - throughput       # lotes de fotos, cotas 429, fila, concorrência
+  - infrastructure   # servidor do n8n, docker, Cloudflare, queda
+  - google-workspace # Drive, Sheets, Gemini
+  - whatsapp         # Evolution API, grupos, presença
+  - testing          # procedimento de teste e cobertura
+  - global           # transversal
+
+canonical_tags:
+  n8n:
+    - workflow
+    - data-table
+    - sub-workflow
+    - execution
+  whatsapp:
+    - evolution-api
+    - groups
+    - reactions
+    - presence
+  google:
+    - google-sheets
+    - google-drive
+    - gemini
+  throughput:
+    - rate-limit      # usar para 429 / cota; não criar "quota" ou "429"
+    - queue
+    - concurrency
+  infrastructure:
+    - server
+    - docker
+    - cloudflare
+    - crash
+  domain:
+    - inventory
+    - serial-number
+    - school          # escola / CIE
+    - config-state    # escola/inventário atual
+  process:
+    - testing
+    - security
+    - decision-log
+
+synonyms_to_avoid:
+  quota: rate-limit
+  "429": rate-limit
+  fila: queue
+  escola: school
+  planilha: google-sheets
+  sheets: google-sheets
+  drive: google-drive
+
+statuses:
+  - active
+  - open
+  - answered
+  - candidate
+  - planned
+  - in-progress
+  - completed
+  - cancelled
+  - experimental
+  - blocked
+  - superseded
+  - deprecated
+  - archived
+
+confidence:
+  - low
+  - medium
+  - high
+  - verified

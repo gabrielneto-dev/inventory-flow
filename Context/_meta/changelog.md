@@ -1,0 +1,14 @@
+# Context changelog
+
+Mudanças estruturais da memória do projeto (não é log de conversa).
+
+## 2026-12-14
+- Bootstrap do Context Engineering: criados `AGENTS.md`, `CLAUDE.md` e `Context/`.
+- Branches iniciais: workflows, throughput, infrastructure, google-workspace, whatsapp, testing.
+- Conhecimento inicial importado do arquivo de passagem "Contexto IV Inventario.md" (SRC `CTX-SRC-20261214-handoff-iv`).
+- Script de catálogo/validação: `_meta/tools/rebuild_catalog.py`.
+
+## 2026-12-15
+- Primeiro "salvar contexto" completo: checkpoint `CTX-CP-20261215-0946-batch-retry-and-hourglass`.
+- Plano do webhook sem base64 movido de `future/` para `branches/throughput/plans/`.
+- Novas subpastas `risks/` e `questions/` na branch workflows.

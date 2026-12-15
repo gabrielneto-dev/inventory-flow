@@ -1,0 +1,211 @@
+{
+  "name": "IV - Roteador",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invenctory-flow",
+        "options": {
+          "onlyRunIf": "={{ $json.body.event === 'messages.upsert' && $json.body.data?.key?.fromMe === false && String($json.body.data?.key?.remoteJid ?? '').endsWith('@g.us') }}"
+        }
+      },
+      "id": "9f2c5f77-a3c2-4bad-b8a5-e44a4945f8e9",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "webhookId": "2ce85544-6d53-4e29-afba-c1c60becd9f6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "grupo-config",
+              "name": "grupo_config",
+              "value": "120363412851426199@g.us",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "1c05c0be-b7db-4690-8422-a6620a955eb3",
+      "name": "Config do Roteador",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.key.remoteJid }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "={{ $json.grupo_config }}",
+                    "id": "5af64262-cdc2-4f42-b965-78be2d1e9b85"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.messageType }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "imageMessage",
+                    "id": "dd609091-3fd0-4cc1-9f95-5e7eaccb3d47"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1e7c71b7-3177-4928-b12f-93904d9764f6",
+      "name": "Rotear",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "QJo08P73HogrZaTY",
+          "cachedResultName": "IV - Cofigs"
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "c8893e21-3f2b-47bb-b165-245ca42dc65b",
+      "name": "Chamar IV - Cofigs",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ZPSEPiNXGXbLJ2FJ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ZPSEPiNXGXbLJ2FJ",
+          "cachedResultName": "IV - Inventário"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "9ed6abec-b687-4d95-ad7b-d53e6174ffe8",
+      "name": "Chamar IV - Inventário",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        192
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config do Roteador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config do Roteador": {
+      "main": [
+        [
+          {
+            "node": "Rotear",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rotear": {
+      "main": [
+        [
+          {
+            "node": "Chamar IV - Cofigs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chamar IV - Inventário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "meta": {
+    "backup_of": "lliKT21ZjkfrQZiS",
+    "versionId": "856e6922-72be-4c7b-9190-2afe1922e5c3"
+  }
+}

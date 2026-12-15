@@ -1,0 +1,325 @@
+{
+  "name": "IV - Config Escolas",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "uqdsRcvmqRGW1MKN",
+          "mode": "list",
+          "cachedResultName": "ure - escolas",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/uqdsRcvmqRGW1MKN"
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        -288
+      ],
+      "id": "932f126f-550c-4f97-b081-48969a91fdb6",
+      "name": "Buscar Tabelas",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "clear",
+        "dataTableId": {
+          "__rl": true,
+          "value": "uqdsRcvmqRGW1MKN",
+          "mode": "list",
+          "cachedResultName": "ure - escolas",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/uqdsRcvmqRGW1MKN"
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        -288
+      ],
+      "id": "964bb8e7-4f7e-47fc-a980-fa4698026558",
+      "name": "Clear a data table",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "uqdsRcvmqRGW1MKN",
+          "mode": "list",
+          "cachedResultName": "ure - escolas",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/uqdsRcvmqRGW1MKN"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "cie",
+              "keyValue": "={{ $('Dados').item.json.CIE }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "cie": "={{ $('Dados').item.json.CIE }}",
+            "escola": "={{ $('Dados').item.json.ESCOLA }}",
+            "municipio": "={{ $('Dados').item.json[\"MUNICÍPIO\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "cie",
+              "displayName": "cie",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "escola",
+              "displayName": "escola",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "municipio",
+              "displayName": "municipio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        976,
+        -192
+      ],
+      "id": "3e6e8e0b-5ab7-49d3-a3aa-7bb9fffbcbcc",
+      "name": "Atualizar ou add "
+    },
+    {
+      "parameters": {
+        "jsCode": "let escolas = [];\ntry {\n  escolas = $('Escolas').all();\n} catch (e) {\n  escolas = $(\"Google Sheets Trigger\").all();\n}\n\nreturn escolas;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -192
+      ],
+      "id": "e876e275-a58d-4b2f-905f-463861c421b2",
+      "name": "Dados"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -288
+      ],
+      "id": "f6ce9b3b-320e-4cfb-986e-be9ba75b180d",
+      "name": "Executar"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        -288
+      ],
+      "id": "8ceabaf8-dcab-4f91-b82b-b1d2a8291bfc",
+      "name": "Escolas",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s",
+          "mode": "list",
+          "cachedResultName": "Config Inventário",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2030298700,
+          "mode": "list",
+          "cachedResultName": "Escolas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit#gid=2030298700"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -144,
+        -288
+      ],
+      "id": "ad5ab623-b191-4f66-bc51-e0e02bc83b2c",
+      "name": "Buscar escolas",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour",
+              "minute": 3
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s",
+          "mode": "list",
+          "cachedResultName": "Config Inventário",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2030298700,
+          "mode": "list",
+          "cachedResultName": "Escolas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit#gid=2030298700"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -96
+      ],
+      "id": "e4a90179-c3e5-472f-b040-801f2b88cfc2",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "ttyKUwvt6tKLwgqV",
+          "name": "Sheets Trigger"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Buscar Tabelas": {
+      "main": [
+        [
+          {
+            "node": "Clear a data table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear a data table": {
+      "main": [
+        [
+          {
+            "node": "Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados": {
+      "main": [
+        [
+          {
+            "node": "Atualizar ou add ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolas": {
+      "main": [
+        [
+          {
+            "node": "Buscar Tabelas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar": {
+      "main": [
+        [
+          {
+            "node": "Buscar escolas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar escolas": {
+      "main": [
+        [
+          {
+            "node": "Escolas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "meta": {
+    "backup_of": "DP7SZYDF4rOiAUHX",
+    "versionId": "b6fcd732-9d38-4918-8811-c685665bcfd3"
+  }
+}

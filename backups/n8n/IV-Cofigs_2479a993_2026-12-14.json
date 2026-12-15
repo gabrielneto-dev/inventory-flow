@@ -1,0 +1,1881 @@
+{
+  "name": "IV - Cofigs",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b375cbbc-8687-4d3d-9608-bc41ab3ee4b3",
+              "leftValue": "={{ $json.body.event }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "messages.upsert"
+            },
+            {
+              "id": "4ff12381-e755-4058-a7ab-728c1b0b5811",
+              "leftValue": "={{ $json.body.data.key.fromMe }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": false
+            },
+            {
+              "id": "bbb51d56-34c1-4c6e-837a-ff140266f54c",
+              "leftValue": "={{ !!($json.body.data.message?.conversation ?? $json.body.data.message?.extendedTextMessage?.text) }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        192,
+        272
+      ],
+      "id": "735c9ec6-75ae-4c35-ac35-fa21f5e992f5",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "60a4d469-3dff-4970-9770-69fd588989c5",
+              "name": "instance",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.instance }}"
+            },
+            {
+              "id": "9abd5c31-3bfd-450c-8d99-35850118e9e1",
+              "name": "id_message",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.id }}"
+            },
+            {
+              "id": "a42bdfa0-8893-4bb7-8564-7c2d63e91574",
+              "name": "quem_enviou",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.participantAlt ?? $('Webhook').first().json.body.data.key.participant }}"
+            },
+            {
+              "id": "593bf617-97b8-4e9d-80b9-c3de5ac06017",
+              "name": "text",
+              "type": "string",
+              "value": "={{ ($('Webhook').first().json.body.data.message.conversation ?? $('Webhook').first().json.body.data.message.extendedTextMessage?.text ?? '').replace(/@\\d+/g, '').trim() }}"
+            },
+            {
+              "id": "9b7dbffe-54f9-47b3-98b4-6c4290d08cf4",
+              "name": "url",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.server_url }}"
+            },
+            {
+              "id": "d87c29f5-fd7d-44d0-af55-5101aaaa9e8c",
+              "name": "id_group",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.remoteJid }}"
+            },
+            {
+              "id": "ecbd829c-c03c-4dbc-a53f-f374f5135f87",
+              "name": "boot_mensionado",
+              "type": "boolean",
+              "value": "={{ (\n  $('Webhook').first().json.body.data.contextInfo?.mentionedJid\n  ?? $('Webhook').first().json.body.data.message?.extendedTextMessage?.contextInfo?.mentionedJid\n  ?? []\n).some(j => ['266043830354080@lid', '558798050136@s.whatsapp.net'].includes(j))\n&& $('Webhook').first().json.body.data.key.fromMe === false }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        416,
+        272
+      ],
+      "id": "80c5e85f-8770-4550-8671-a9640a6fa70a",
+      "name": "DADOS"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "4d92b617-7ce9-4c16-9fd4-a8470bdbd951",
+              "leftValue": "={{ $json.acao }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "menu"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        864,
+        272
+      ],
+      "id": "4c6f1b80-2a31-4071-85eb-fde6f207184e",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  let rodou = true;\n  try {\n    $('Não tem essa escolha').all();   // gera erro se o nó não executou\n    rodou = false;\n  } catch (e) {}\n\n  const dados = $('DADOS').first().json;\n\n  return JSON.stringify({\n    number: dados.id_group,\n    text: $('Setar Mensagem').first().json.message_return,\n    ...(rodou ? {\n      quoted: {\n        key: {\n          remoteJid: dados.id_group,\n          fromMe: false,\n          id: dados.id_message,\n          participant: dados.quem_enviou\n        },\n        message: { conversation: '' }\n      }\n    } : {})\n  });\n})() }}",
+        "options": {}
+      },
+      "name": "Enviar menu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2656,
+        -256
+      ],
+      "id": "a162ae95-ef51-4519-b3a4-e7562951701b",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce8a98d0-a9a5-4137-98d9-c0a7c4952790",
+              "name": "message_return",
+              "value": "=*📋 MENU*\n\n*#1* _<cie>_ → trocar a *escola*\n   _vale para todo o grupo, até 23h59 (ex.: #1 27054)_\n*#2* _<número>_ → trocar o *inventário*\n   _ex.: #2 4_\n*#2* _<número>_ *criar* → criar um inventário novo\n   _ex.: #2 5 criar_\n\nSó *#1* ou *#2*, sem nada depois, mostra o que está ativo.\n_A planilha de cada escola é criada sozinha na 1ª foto dela._",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2432,
+        -256
+      ],
+      "id": "b6c237bd-c448-46ef-88c8-d054b0d4cd30",
+      "name": "Setar Mensagem"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "cc62c584-07fd-4a39-b7ef-9287fc5b6bbb",
+                    "leftValue": "={{ $json.opcao }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "1"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Trocar Escola"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "a3989c1d-ee6f-4639-92df-9f7c0b97fefb",
+                    "leftValue": "={{ $json.opcao }}",
+                    "operator": {
+                      "name": "filter.operator.equals",
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "2"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "Trocar Inventário"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1088,
+        944
+      ],
+      "id": "35b3a9d2-d004-4c53-b034-b2facd1262e0",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Parser').first().json;\nconst cie = String(p.valor || '').trim();\nconst data = $('Reconectar').all();\nconst busca = data.find(item => String(item.json.cie ?? '').trim() === cie);\n\nreturn [{ json: { encontrada: !!busca, cie_procurado: cie, escola: busca?.json.escola ?? null } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1984,
+        48
+      ],
+      "id": "cf976b97-b6b1-4e18-a8a3-ab3bc8ad4ca8",
+      "name": "Identificador",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RbU23pzBfsKxLW9a",
+          "mode": "list",
+          "cachedResultName": "ure - config",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/RbU23pzBfsKxLW9a"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "escola_atual"
+            }
+          ]
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "value",
+              "id": "value",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "name": "escola_atual",
+            "value": "={{ $('Identificador').first().json.escola }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2656,
+        -64
+      ],
+      "id": "074056b7-2ff0-42b7-91f8-4ad29bc38a7c",
+      "name": "Atualizando Escola Atual",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RbU23pzBfsKxLW9a",
+          "mode": "list",
+          "cachedResultName": "ure - config",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/RbU23pzBfsKxLW9a"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "cie_atual"
+            }
+          ]
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "value",
+              "id": "value",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "name": "cie_atual",
+            "value": "={{ $('Identificador').first().json.cie_procurado }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2880,
+        -144
+      ],
+      "id": "470da692-9763-4d33-a9ad-02a384e365ee",
+      "name": "Atualizando Cie Atual",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s",
+          "mode": "list",
+          "cachedResultName": "Config Inventário",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 307663424,
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit#gid=307663424"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "escola_atual",
+            "Value": "={{ $('Identificador').first().json.escola }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3104,
+        -208
+      ],
+      "id": "5719343d-63ed-4a1d-aebe-48b3dc6aa2c9",
+      "name": "Atualizar Escola Atual",
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s",
+          "mode": "list",
+          "cachedResultName": "Config Inventário",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 307663424,
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit#gid=307663424"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "cie_atual",
+            "Value": "={{ $('Identificador').first().json.cie_procurado }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3328,
+        -288
+      ],
+      "id": "051b9703-4917-41de-bd1b-c8bd80a1c8f9",
+      "name": "Atualizar Cie Atual",
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ffe100a4-3784-4079-a944-505021dfce22",
+              "leftValue": "={{ $json.encontrada }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2208,
+        48
+      ],
+      "id": "2ec3858c-3d7a-46e6-b564-76d476397006",
+      "name": "Validar Identidade"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  number: $('DADOS').first().json.id_group,\n  text: '*✅ ESCOLA DEFINIDA!*\\n' + ($('Webhook').first().json.body.data.pushName ?? 'Alguém') + ' definiu a escola ativa do grupo:\\n*' + $('Identificador').first().json.cie_procurado + '* - ' + $('Identificador').first().json.escola + '\\n_Vale até 23h59. As fotos usam esta escola._',\n  quoted: {\n    key: {\n      remoteJid: $('DADOS').first().json.id_group,\n      fromMe: false,\n      id: $('DADOS').first().json.id_message,\n      participant: $('DADOS').first().json.quem_enviou\n    },\n    message: { conversation: '' }\n  }\n}) }}",
+        "options": {}
+      },
+      "name": "Enviar Atualização de Escola",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3552,
+        -336
+      ],
+      "id": "ebf4271a-db08-40d5-a493-81c75551e5fd",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  number: $('DADOS').first().json.id_group,\n  text: '*❌ CIE NÃO ENCONTRADO!*\\nO CIE _' + $('Parser').first().json.valor + '_ não está na lista. Confira abaixo 👇',\n  quoted: {\n    key: {\n      remoteJid: $('DADOS').first().json.id_group,\n      fromMe: false,\n      id: $('DADOS').first().json.id_message,\n      participant: $('DADOS').first().json.quem_enviou\n    },\n    message: { conversation: '' }\n  }\n}) }}",
+        "options": {}
+      },
+      "name": "Escola não Encontrada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2432,
+        432
+      ],
+      "id": "e20f01d3-60e9-4f55-9f3e-66eb225f8114",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  let buscou = false;\n  try {\n    $('Buscar Escola').all();   // gera erro se o nó não executou\n    buscou = true;\n  } catch (e) {}\n\n  const dados = $('DADOS').first().json;\n\n  return JSON.stringify({\n    number: dados.id_group,\n    text: $('Formatar Escolas').first().json.message,\n    ...(buscou ? {\n      quoted: {\n        key: {\n          remoteJid: dados.id_group,\n          fromMe: false,\n          id: dados.id_message,\n          participant: dados.quem_enviou\n        },\n        message: { conversation: '' }\n      }\n    } : {})\n  });\n})() }}",
+        "options": {}
+      },
+      "name": "Enviar Escolas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        528
+      ],
+      "id": "19b8fd69-1d44-4cc7-b736-fd549d86d733",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "89fcb9a9-37e0-4ef2-8735-71e2e386f97c",
+              "leftValue": "={{ $('Parser').first().json.valor !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1536,
+        224
+      ],
+      "id": "a4702d02-08cb-4a62-b1ad-638b63262f36",
+      "name": "Tem Numero Posterior?",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const escolas = $('Reconectar').all();\nconst lista = escolas\n  .map(item => `- *${item.json.cie}* - ${item.json.escola}`)\n  .join('\\n');\n\nconst dia = v => v ? new Date(v).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) : null;\nconst hoje = dia(new Date());\n\nlet atual = '';\ntry {\n  const row = $('Buscar Escola').first().json;   // erro se o nó não executou\n  if (row && row.value) {\n    atual = dia(row.updatedAt) === hoje\n      ? '\\n\\n*Escola ativa hoje:* _' + row.value + '_'\n      : '\\n\\n*Nenhuma escola ativa hoje.* _(a última foi ' + row.value + ', de outro dia)_';\n  } else {\n    atual = '\\n\\n*Nenhuma escola ativa hoje.*';\n  }\n} catch (err) {\n  atual = '';\n}\n\nconst message =\n  '*🏫 ESCOLAS CADASTRADAS*\\n\\n' +\n  lista +\n  atual +\n  '\\n\\nPara trocar: *#1* _<cie>_  (ex.: #1 27054)';\n\nreturn [{ json: { message } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2656,
+        528
+      ],
+      "id": "003256d7-b961-490a-b62d-59d7939d3c4a",
+      "name": "Formatar Escolas"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "DP7SZYDF4rOiAUHX",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/DP7SZYDF4rOiAUHX",
+          "cachedResultName": "IV - Config Escolas"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1312,
+        288
+      ],
+      "id": "5f142d5a-ad1e-49ae-82bf-9fa34dfc9655",
+      "name": "Reconectar",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RbU23pzBfsKxLW9a",
+          "mode": "list",
+          "cachedResultName": "ure - config",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/RbU23pzBfsKxLW9a"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "escola_atual"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2432,
+        624
+      ],
+      "id": "093cfae0-c728-4952-b32d-805374f429a9",
+      "name": "Buscar Escola",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c8fe0f1a-d20a-4e7b-9fe3-385fc8b58eb8",
+              "leftValue": "={{ /^\\d+$/.test($('Parser').first().json.valor) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1760,
+        128
+      ],
+      "id": "723bb64b-d1e3-4ab0-8fa7-3a83e276c45e",
+      "name": "Tem apenas números?",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1ysRQMcq8R-ow_j6JhNoLWGy28Qd3b-DF",
+            "mode": "id"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1312,
+        1584
+      ],
+      "id": "e5117fee-772b-4a5d-bf42-bd8a88d2bf92",
+      "name": "Buscar Pasta",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "89fcb9a9-37e0-4ef2-8735-71e2e386f97c",
+              "leftValue": "={{ $('Parser').first().json.valor !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1760,
+        1584
+      ],
+      "id": "0f1b07bb-d729-47c1-8a26-197140fbe8a7",
+      "name": "Tem Numero Posterior?1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c8fe0f1a-d20a-4e7b-9fe3-385fc8b58eb8",
+              "leftValue": "={{ /^\\d+$/.test($('Parser').first().json.valor) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1984,
+        1488
+      ],
+      "id": "026923d2-7088-4a74-bfd0-db3aed98e72c",
+      "name": "Tem apenas números?1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  const d = $('DADOS').first().json;\n  const atualV = String($('Buscar Inventário').first().json.value ?? '').trim();\n  const nums = [];\n  for (const it of $('Buscar Pasta').all()) {\n    const n = String(it.json.name || '').trim();\n    const p = n.split(' ');\n    const last = p[p.length - 1];\n    if (p.length <= 3 && n.toUpperCase().startsWith('INVENT') && last !== '' && last.split('').every(c => c >= '0' && c <= '9')) nums.push(Number(last));\n  }\n  nums.sort((a, b) => a - b);\n  const existe = atualV !== '' && nums.includes(Number(atualV));\n  const atual = atualV === '' ? '_nenhum definido_' : '_INVENTÁRIO ' + atualV + '_' + (existe ? '' : ' ⚠️ _a pasta não existe mais_');\n  const lista = nums.length ? nums.map(n => '*' + n + '*').join(', ') : '_nenhum ainda_';\n  const texto = '*📂 QUAL INVENTÁRIO?*\\n\\n*Atual:* ' + atual + '\\n*Existentes:* ' + lista + '\\n\\nPara trocar: *#2* _<número>_  (ex.: #2 ' + (nums[0] ?? 1) + ')\\nPara criar um novo: *#2* _<número>_ *criar*  (ex.: #2 ' + ((nums.length ? nums[nums.length - 1] : 0) + 1) + ' criar)';\n  return JSON.stringify({\n    number: d.id_group,\n    text: texto,\n    quoted: { key: { remoteJid: d.id_group, fromMe: false, id: d.id_message, participant: d.quem_enviou }, message: { conversation: '' } }\n  });\n})() }}",
+        "options": {}
+      },
+      "name": "Escolha um inventário",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1984,
+        1680
+      ],
+      "id": "c43e3877-5ed5-4325-98d6-6dca7add290d",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RbU23pzBfsKxLW9a",
+          "mode": "list",
+          "cachedResultName": "ure - config",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/RbU23pzBfsKxLW9a"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "inventario_atual"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1536,
+        1584
+      ],
+      "id": "e40de727-724b-440b-a5a0-20b8a41520f4",
+      "name": "Buscar Inventário",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  number: $('DADOS').first().json.id_group,\n  text: '*❓ NÃO ENTENDI ESSE COMANDO.*\\nUse um dos modelos abaixo 👇',\n  quoted: {\n    key: {\n      remoteJid: $('DADOS').first().json.id_group,\n      fromMe: false,\n      id: $('DADOS').first().json.id_message,\n      participant: $('DADOS').first().json.quem_enviou\n    },\n    message: { conversation: '' }\n  }\n}) }}",
+        "options": {}
+      },
+      "name": "Não tem essa escolha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2208,
+        960
+      ],
+      "id": "6556c42e-02bb-42e2-bc9c-1db529509836",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Parser').first().json;\nconst alvo = String(p.valor || '').trim();\nconst norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();\n\nconst itens = $('Buscar Pasta').all().map(x => x.json);\nif (itens.some(x => x.error)) throw new Error('Falha ao listar as pastas de inventário no Drive');\n\nconst pastas = itens\n  .filter(f => f.name)\n  .map(f => {\n    const partes = String(f.name).trim().split(/\\s+/);\n    const i = partes.findIndex(x => norm(x) === 'INVENTARIO');\n    const numero = (partes.length <= 3 && i !== -1) ? (partes[i + 1] || '') : '';\n    return { ...f, numero };\n  })\n  .filter(f => /^\\d+$/.test(f.numero));\n\nconst achada = pastas.find(f => f.numero === alvo);\n\nreturn [{ json: {\n  alvo,\n  existe: !!achada,\n  pasta_id: achada?.id ?? null,\n  criar: String(p.resto || '').trim().toLowerCase() === 'criar',\n  numeros: pastas.map(f => f.numero)\n} }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        1536
+      ],
+      "id": "b0a7ef13-d14c-4d5e-8f21-3e389b9fc69f",
+      "name": "Dados Inventário",
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f82929a0-4cd4-4e33-a6d3-9671ca475403",
+              "leftValue": "={{ $('Dados Inventário').first().json.existe }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2432,
+        1616
+      ],
+      "id": "a7395645-59ed-4fdb-9fb0-e0bf298b3432",
+      "name": "Validar Pasta Existente"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ 'INVENTÁRIO ' + $('Parser').first().json.valor }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1ysRQMcq8R-ow_j6JhNoLWGy28Qd3b-DF"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2880,
+        1632
+      ],
+      "id": "2e75d6b5-6e8d-488a-9d52-4dcfeb8e72fa",
+      "name": "Criar Pasta",
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "RbU23pzBfsKxLW9a",
+          "mode": "list",
+          "cachedResultName": "ure - config",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/RbU23pzBfsKxLW9a"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "keyValue": "inventario_atual"
+            }
+          ]
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "name",
+              "id": "name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "value",
+              "id": "value",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "name": "inventario_atual",
+            "value": "={{ $('Parser').first().json.valor }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        3104,
+        1344
+      ],
+      "id": "f3dd95c8-360e-4209-bb0b-05c5f92dc789",
+      "name": "Atualizar Inventário Atual",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s",
+          "mode": "list",
+          "cachedResultName": "Config Inventário",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 307663424,
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s/edit#gid=307663424"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "inventario_atual",
+            "Value": "={{ $('Parser').first().json.valor }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3328,
+        1424
+      ],
+      "id": "9e7a670d-fe47-42f3-8e9b-30b5e75897f5",
+      "name": "Atualizar Sheets Inventário",
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('DADOS').first().json;\nconst t = String(d.text || '').replace(/ /g, ' ').trim();\n\nif (/^\\/menu$/i.test(t)) {\n  return [{ json: { ...d, acao: 'menu', opcao: '', valor: '', resto: '' } }];\n}\n\nconst m = t.match(/^#(\\d+)(?:\\s+([\\s\\S]*))?$/);\nif (!m) return [];   // não é comando: ignora sem responder\n\nconst partes = (m[2] || '').trim().split(/\\s+/).filter(Boolean);\nreturn [{ json: { ...d, acao: 'opcao', opcao: m[1], valor: partes[0] || '', resto: partes.slice(1).join(' ') } }];"
+      },
+      "id": "f8cce8bc-9a3d-49fb-b1dc-3e57646a0401",
+      "name": "Parser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b1c2d3e4-1111-4a2b-9c3d-0f1e2d3c4b5a",
+              "leftValue": "={{ $('Dados Inventário').first().json.criar }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      },
+      "id": "6bfde169-3078-4219-994f-1a16d68b746d",
+      "name": "Pediu para Criar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2656,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  number: $('DADOS').first().json.id_group,\n  text: '*📂 INVENTÁRIO ' + $('Parser').first().json.valor + ' NÃO EXISTE.*\\n*Existentes:* ' + ($('Dados Inventário').first().json.numeros.length ? $('Dados Inventário').first().json.numeros.join(', ') : '_nenhum ainda_') + '\\n\\nPara criar a pasta, envie:\\n*#2 ' + $('Parser').first().json.valor + ' criar*',\n  quoted: {\n    key: {\n      remoteJid: $('DADOS').first().json.id_group,\n      fromMe: false,\n      id: $('DADOS').first().json.id_message,\n      participant: $('DADOS').first().json.quem_enviou\n    },\n    message: { conversation: '' }\n  }\n}) }}",
+        "options": {}
+      },
+      "id": "cadb558b-b4cc-4abd-8fd6-b046e52ff3b6",
+      "name": "Inventário não Existe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        1824
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  number: $('DADOS').first().json.id_group,\n  text: ($('Dados Inventário').first().json.existe ? '*✅ INVENTÁRIO ATIVADO!*' : '*✅ INVENTÁRIO CRIADO E ATIVADO!*') + '\\n' + ($('Webhook').first().json.body.data.pushName ?? 'Alguém') + ' definiu o inventário ativo do grupo:\\n*INVENTÁRIO ' + $('Parser').first().json.valor + '*' + ($('Dados Inventário').first().json.existe ? '' : '\\n_A planilha de cada escola é criada sozinha na 1ª foto dela._'),\n  quoted: {\n    key: {\n      remoteJid: $('DADOS').first().json.id_group,\n      fromMe: false,\n      id: $('DADOS').first().json.id_message,\n      participant: $('DADOS').first().json.quem_enviou\n    },\n    message: { conversation: '' }\n  }\n}) }}",
+        "options": {}
+      },
+      "id": "2c9fd515-0898-4416-be12-d94b8626e9cc",
+      "name": "Enviar Atualização de Inventário",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3552,
+        1632
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendText/{{ $('DADOS').first().json.instance }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  number: $('DADOS').first().json.id_group,\n  text: '*⚠️ NÃO CONSEGUI CONCLUIR.*\\nTente de novo. Se repetir, avise o responsável.',\n  quoted: {\n    key: {\n      remoteJid: $('DADOS').first().json.id_group,\n      fromMe: false,\n      id: $('DADOS').first().json.id_message,\n      participant: $('DADOS').first().json.quem_enviou\n    },\n    message: { conversation: '' }\n  }\n}) }}",
+        "options": {}
+      },
+      "id": "7e2f90d6-1942-4bf4-95bc-be5948cf94a0",
+      "name": "Enviar Erro",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3552,
+        528
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "f5b4e16b-e868-4b46-8504-59876e4a78f0",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        272
+      ]
+    },
+    {
+      "id": "344cda08-5ecb-4bb5-bf8d-27a0f09910f2",
+      "name": "Digitando",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        864,
+        96
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify({ number: $('DADOS').first().json.id_group, presence: 'composing', delay: 10000 }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=http://evolution-api:8080/chat/sendPresence/{{ $('DADOS').first().json.instance }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "DADOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Setar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setar Mensagem": {
+      "main": [
+        [
+          {
+            "node": "Enviar menu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Reconectar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Pasta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Não tem essa escolha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Identificador": {
+      "main": [
+        [
+          {
+            "node": "Validar Identidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizando Escola Atual": {
+      "main": [
+        [
+          {
+            "node": "Atualizando Cie Atual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizando Cie Atual": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Escola Atual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Escola Atual": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Cie Atual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Identidade": {
+      "main": [
+        [
+          {
+            "node": "Atualizando Escola Atual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escola não Encontrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Cie Atual": {
+      "main": [
+        [
+          {
+            "node": "Enviar Atualização de Escola",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escola não Encontrada": {
+      "main": [
+        [
+          {
+            "node": "Formatar Escolas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Numero Posterior?": {
+      "main": [
+        [
+          {
+            "node": "Tem apenas números?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Buscar Escola",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar Escolas": {
+      "main": [
+        [
+          {
+            "node": "Enviar Escolas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconectar": {
+      "main": [
+        [
+          {
+            "node": "Tem Numero Posterior?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Escola": {
+      "main": [
+        [
+          {
+            "node": "Formatar Escolas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem apenas números?": {
+      "main": [
+        [
+          {
+            "node": "Identificador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escola não Encontrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Pasta": {
+      "main": [
+        [
+          {
+            "node": "Buscar Inventário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem Numero Posterior?1": {
+      "main": [
+        [
+          {
+            "node": "Tem apenas números?1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escolha um inventário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Inventário": {
+      "main": [
+        [
+          {
+            "node": "Tem Numero Posterior?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Não tem essa escolha": {
+      "main": [
+        [
+          {
+            "node": "Setar Mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem apenas números?1": {
+      "main": [
+        [
+          {
+            "node": "Dados Inventário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Não tem essa escolha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados Inventário": {
+      "main": [
+        [
+          {
+            "node": "Validar Pasta Existente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Pasta": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Inventário Atual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Inventário Atual": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Sheets Inventário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DADOS": {
+      "main": [
+        [
+          {
+            "node": "Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Digitando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Pasta Existente": {
+      "main": [
+        [
+          {
+            "node": "Atualizar Inventário Atual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pediu para Criar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pediu para Criar?": {
+      "main": [
+        [
+          {
+            "node": "Criar Pasta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inventário não Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Sheets Inventário": {
+      "main": [
+        [
+          {
+            "node": "Enviar Atualização de Inventário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "meta": {
+    "backup_of": "QJo08P73HogrZaTY",
+    "versionId": "2479a993-8ee9-40b9-9c2f-5ae81b1b516b"
+  }
+}

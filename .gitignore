@@ -1,0 +1,16 @@
+# Segredos e configurações locais
+.env
+.env.*
+*.key
+*.pem
+.claude/settings.local.json
+
+# Saída do diagnóstico do servidor (pode conter dados sensíveis)
+diag-*.txt
+*.log
+
+# Python / sistema
+__pycache__/
+Thumbs.db
+desktop.ini
+.DS_Store

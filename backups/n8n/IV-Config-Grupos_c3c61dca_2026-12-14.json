@@ -1,0 +1,341 @@
+{
+  "name": "IV - Config Grupos",
+  "nodes": [
+    {
+      "id": "8318856a-d9ee-4d8f-82f8-9509b89e5342",
+      "name": "Gatilho Grupos",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        100
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s"
+        },
+        "options": {},
+        "pollTimes": {
+          "item": [
+            {
+              "minute": 3,
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Grupos"
+        }
+      },
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "ttyKUwvt6tKLwgqV",
+          "name": "Sheets Trigger"
+        }
+      }
+    },
+    {
+      "id": "a02188ea-63f4-4902-8e81-6c9fc1dfae6d",
+      "name": "Executar",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -300,
+        -100
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "d25c595e-03f2-457c-952e-2783dd91996f",
+      "name": "Buscar Grupos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -60,
+        0
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s"
+        },
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Grupos"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "40d7aac0-f932-46b6-ab1d-c18c7ee83ea5",
+      "name": "Mapear Grupos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        180,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const it of $input.all()) {\n  const j = it.json;\n  const id = String(j['ID DOS GRUPOS'] || '').trim();\n  if (!id.endsWith('@g.us')) continue;\n  out.push({ json: {\n    name_group: String(j['NOME DOS GRUPOS'] || '').trim(),\n    id_group: id,\n    categoria: String(j['CATEGORIA'] || '').trim(),\n    fabricante: String(j['FABRICANTE'] || '').trim(),\n    modelo: String(j['MODELO'] || '').trim(),\n    tam_serial: String(j['TAM. SERIAL'] || '').trim()\n  } });\n}\n// Se a leitura vier vazia, nao devolve nada: o fluxo para e nao apaga a tabela.\nreturn out;"
+      }
+    },
+    {
+      "id": "05782503-75e2-43b3-a392-2b2ccbe32b10",
+      "name": "Upsert Grupo",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        420,
+        0
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "name_group",
+              "id": "name_group",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "id_group",
+              "id": "id_group",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "categoria",
+              "id": "categoria",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "fabricante",
+              "id": "fabricante",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "modelo",
+              "id": "modelo",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "tam_serial",
+              "id": "tam_serial",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "categoria": "={{ $json.categoria }}",
+            "fabricante": "={{ $json.fabricante }}",
+            "id_group": "={{ $json.id_group }}",
+            "modelo": "={{ $json.modelo }}",
+            "name_group": "={{ $json.name_group }}",
+            "tam_serial": "={{ $json.tam_serial }}"
+          }
+        },
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hxp6I3ABIGahSyug"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id_group",
+              "keyValue": "={{ $json.id_group }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "upsert",
+        "options": {}
+      }
+    },
+    {
+      "id": "15b94206-4295-44c7-86d2-62ce3cc74ede",
+      "name": "Buscar Tabela",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hxp6I3ABIGahSyug"
+        },
+        "operation": "get",
+        "returnAll": true
+      },
+      "alwaysOutputData": true,
+      "executeOnce": true
+    },
+    {
+      "id": "634e05c2-8b26-411a-912f-5f8fa6606dbc",
+      "name": "Obsoletos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const keep = new Set($('Mapear Grupos').all().map(i => i.json.id_group));\nconst out = [];\nfor (const it of $('Buscar Tabela').all()) {\n  const g = it.json.id_group;\n  if (g && !keep.has(g)) out.push({ json: { id: it.json.id, id_group: g } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "5ac74497-1fd1-41c5-b5ae-db054c5679c6",
+      "name": "Apagar Obsoleto",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        0
+      ],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "hxp6I3ABIGahSyug"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "eq",
+              "keyName": "id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "matchType": "allConditions",
+        "operation": "deleteRows",
+        "options": {},
+        "resource": "row"
+      }
+    }
+  ],
+  "connections": {
+    "Gatilho Grupos": {
+      "main": [
+        [
+          {
+            "node": "Buscar Grupos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executar": {
+      "main": [
+        [
+          {
+            "node": "Buscar Grupos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Grupos": {
+      "main": [
+        [
+          {
+            "node": "Mapear Grupos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapear Grupos": {
+      "main": [
+        [
+          {
+            "node": "Upsert Grupo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Grupo": {
+      "main": [
+        [
+          {
+            "node": "Buscar Tabela",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Tabela": {
+      "main": [
+        [
+          {
+            "node": "Obsoletos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obsoletos": {
+      "main": [
+        [
+          {
+            "node": "Apagar Obsoleto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "meta": {
+    "backup_of": "iGUTee0jLkHrE2hQ",
+    "versionId": "c3c61dca-0aa1-4f12-96c2-8cb449e7efed"
+  }
+}
