@@ -15,7 +15,7 @@ Esta pasta guarda as instruções dos agentes e a memória do projeto (`Context/
 - Execuções manuais no n8n usam o **rascunho** dos sub-workflows; produção usa a **versão publicada**. Depois de editar, publicar e registrar o id da versão. Não contar com o histórico do n8n para reverter: ele apaga versões antigas (`CTX-RSK-20261215-no-workflow-rollback`). Cópias ficam em `backups/n8n/`; guardar uma nova a cada publicação.
 - Testar sem poluir dados reais: seguir o procedimento em `Context/branches/testing/_index.md`.
 - Não reativar a fila manual de fotos (ver `Context/branches/throughput/_index.md`).
-- O projeto é usado em mais de uma máquina pelo GitHub (`gabrielneto-dev/inventory-flow`): `git pull` antes de começar; ao salvar o contexto, commit e push. Só enviar com o repositório **privado** e depois de procurar segredos.
+- O projeto é usado em mais de uma máquina pelo GitHub (`gabrielneto-dev/inventory-flow`): `git pull` antes de começar; ao salvar o contexto, commit e push. Antes de cada envio, procurar segredos no commit; nunca enviar senha, token ou apikey. O ideal é o repositório ficar **privado**.
 - Payloads de webhook do Evolution contêm a apikey. Nunca copiar payload bruto para `Context/`, chat ou arquivos.
 
 <!-- CONTEXT-ENGINEERING:START -->
