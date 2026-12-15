@@ -126,7 +126,7 @@ def main() -> int:
             "updated_at": fm.get("updated_at"),
             "path": rel,
         }, ensure_ascii=False))
-    CATALOG.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    CATALOG.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     print(f"catalog: {len(lines)} registros -> {CATALOG.relative_to(CONTEXT.parent).as_posix()}")
     for w in warnings:
