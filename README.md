@@ -3,7 +3,7 @@
 Inventário por foto: WhatsApp → Evolution API → n8n → Gemini → Google Sheets/Drive.
 O sistema roda no n8n; aqui ficam as instruções, a memória do projeto e as cópias dos workflows.
 
-**Manter este repositório privado**: contém telefones, endereços internos e riscos de segurança conhecidos.
+**Repositório público**: não incluir senhas, tokens, telefones nem fotos.
 
 | Pasta | Conteúdo |
 |---|---|

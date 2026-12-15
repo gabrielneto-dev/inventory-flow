@@ -31,6 +31,7 @@ Processar lotes grandes de fotos (~22) sem erro de cota e sem derrubar o servido
 - Uma foto por vez até corrigir a gravação simultânea (`CTX-DEC-20261214-interim-batch-limit`).
 - Fila manual removida, não reativar (`CTX-DEC-20261214-no-manual-queue`).
 - Rotação da apikey adiada (`CTX-DEC-20261214-defer-apikey-rotation`).
+- Repositório no GitHub público (`CTX-DEC-20261215-public-repository`).
 
 ## Open critical questions
 - Causa da queda → `CTX-QUE-20261214-crash-root-cause`
