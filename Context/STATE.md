@@ -46,5 +46,5 @@ Nenhum.
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
 
 ## Next likely steps
-1. Conferir os lotes reais crescentes (5 → 10 → 20–22) nas execuções e na planilha.
+1. **Adiado pelo usuário em 15/12 (~21:40): sem lotes por enquanto.** Quando ele mandar, conferir os lotes crescentes (5 → 10 → 20–22) nas execuções e na planilha.
 2. Webhook sem base64 e/ou mais heap para aguentar lote de 22.
