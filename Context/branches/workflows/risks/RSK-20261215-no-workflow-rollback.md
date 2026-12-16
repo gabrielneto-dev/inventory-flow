@@ -6,7 +6,7 @@ branch: workflows
 tags: [n8n, workflow]
 status: open
 created_at: 2026-12-15
-updated_at: 2026-12-15
+updated_at: 2026-12-16
 related: [CTX-FCT-20261214-inventory-workflow]
 ---
 
@@ -22,7 +22,7 @@ related: [CTX-FCT-20261214-inventory-workflow]
 |---|---|---|---|
 | IV - Roteador | `lliKT21ZjkfrQZiS` | `856e6922` | `IV-Roteador_856e6922_2026-12-14.json` |
 | IV - Cofigs | `QJo08P73HogrZaTY` | `2479a993` | `IV-Cofigs_2479a993_2026-12-14.json` |
-| IV - Config Grupos | `iGUTee0jLkHrE2hQ` | `c3c61dca` | `IV-Config-Grupos_c3c61dca_2026-12-14.json` |
+| IV - Config Grupos | `iGUTee0jLkHrE2hQ` | `0f9583bd` (16/12; anterior `c3c61dca`) | `IV-Config-Grupos_0f9583bd_2026-12-16.json` (anterior: `IV-Config-Grupos_c3c61dca_2026-12-14.json`) |
 | IV - Config Escolas | `DP7SZYDF4rOiAUHX` | `b6fcd732` | `IV-Config-Escolas_b6fcd732_2026-12-14.json` |
 
 - A data no nome é a da última alteração do workflow no n8n, não a da cópia.
@@ -30,3 +30,4 @@ related: [CTX-FCT-20261214-inventory-workflow]
 - **Não coberto**: conteúdo das Data Tables, credenciais, planilhas. Cópias só neste computador.
 - **Falta**: repetir a cópia a cada publicação.
 - **15/12 noite**: publicada a `f11752a1`; cópias da nova e da anterior em `backups/n8n/` (`IV-Inventario_f11752a1_2026-12-15.json`, `IV-Inventario_daee5a4d_2026-12-14.json`). Para voltar: importar a cópia anterior num rascunho e publicar (não testado).
+- **16/12 madrugada**: publicadas Inventário `b8451772` (grupos novos: identificação por serial e Educatron) e Config Grupos `0f9583bd` (coluna IDENTIFICAÇÃO). Anteriores: `f11752a1` e `c3c61dca`. As cópias `IV-Inventario_b8451772_2026-12-16.json` e `IV-Config-Grupos_0f9583bd_2026-12-16.json` foram **remontadas** a partir da cópia anterior + as mesmas alterações aplicadas no n8n (não exportadas do n8n; o id do nó Prompt na cópia difere do real).
