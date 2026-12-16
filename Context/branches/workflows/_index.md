@@ -34,6 +34,7 @@ Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. In
 | CTX-RSK-20261215-no-workflow-rollback | n8n apaga versões antigas |
 | CTX-FCT-20261216-serial-identification-groups | Grupos novos: regras de serial/etiqueta, Educatron, ❓ com link |
 | CTX-DEC-20261216-serial-rule-criteria | Critérios das regras (≥75%, >10 casos, Gemini só lê) |
+| CTX-PLN-20261216-caption-and-reply-edits | Ideia: legenda e resposta com padrão de emoji (candidato) |
 
 ## Decisões ativas
 - CTX-DEC-20261214-global-config-state (global)

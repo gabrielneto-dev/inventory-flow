@@ -40,6 +40,7 @@ Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
 - Grupos Tablet's / Notebook's / Educatron's: regras de serial e etiqueta, TV/CPU, ❓ com link → `CTX-FCT-20261216-serial-identification-groups`
 - Por que só regras com > 10 casos e o Gemini só lê → `CTX-DEC-20261216-serial-rule-criteria`
 - Medir regras de novo na base: `scripts/serial-rules/`
+- Ideia: legenda com emojis e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits`
 
 ### google-workspace
 Path: `branches/google-workspace/` · Status: active · Tags: google-drive, google-sheets, gemini
