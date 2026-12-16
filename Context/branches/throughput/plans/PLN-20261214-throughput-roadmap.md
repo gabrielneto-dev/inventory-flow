@@ -14,7 +14,7 @@ related: [CTX-PLN-20261214-diagnose-crash, CTX-RES-20261214-n8n-concurrency-limi
 
 # Roteiro de throughput
 
-Status (15/12): passos 4 e 4b publicados; 1, 2 e 3 pendentes (dependem do servidor). Cada passo precisa de autorização do usuário quando mexer no servidor.
+Status (15/12 noite): passos 4 e 4b publicados; gravação simultânea corrigida em `f11752a1` (`CTX-PLN-20261215-fix-concurrent-append`); causa da queda comprovada (heap do Node), opções de folga em `CTX-PLN-20261215-n8n-memory-headroom`; 1, 2 e 3 pendentes (dependem do servidor). Cada passo precisa de autorização do usuário quando mexer no servidor.
 
 0. **Prioridade: corrigir a perda de linhas em gravações simultâneas** (`CTX-FCT-20261215-sheets-append-race`): adiada pelo usuário em 15/12, passos em `CTX-PLN-20261215-fix-concurrent-append`.
 1. **Descobrir a causa da queda** — `CTX-PLN-20261214-diagnose-crash` (comandos para o usuário rodar).

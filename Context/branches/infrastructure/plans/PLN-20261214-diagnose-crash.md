@@ -4,13 +4,16 @@ type: plan
 title: Comandos para diagnosticar a queda do n8n (executados pelo usuário)
 branch: infrastructure
 tags: [crash, server, docker]
-status: planned
+status: completed
 created_at: 2026-12-14
-updated_at: 2026-12-14
+updated_at: 2026-12-15
 related: [CTX-QUE-20261214-crash-root-cause, CTX-QUE-20261214-deployment-method, CTX-PLN-20261214-throughput-roadmap]
 ---
 
 # Diagnóstico da queda
+
+> **Concluído em 15/12/2026**: o usuário rodou o script pelo `ssh my-server` (com `scp` do script e `sudo bash`; `ssh -t ... 'sudo bash -s' < script` falha por não ter terminal). Resultado em `CTX-FCT-20261214-n8n-crash-20261214`.
+> **Falha do script:** `docker logs ... | tail -80` corta as linhas de antes da queda; o erro de heap só apareceu numa segunda rodada sem o `tail`. Corrigir antes de reusar.
 
 Só leitura; nada é reiniciado.
 

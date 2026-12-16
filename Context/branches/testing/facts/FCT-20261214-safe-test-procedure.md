@@ -34,5 +34,11 @@ Sem `apikey` no payload de teste (o payload real traz; nunca copiar).
 ## Variante sem base64 (rascunho `0fbc39b8`)
 `"message":{"imageMessage":{"mimetype":"image/jpeg"}}` (sem `base64`) passa pelo `Baixar Foto`, que falha (sem `mediaKey`) → ⚠️, sem salvar nada. Testa a fiação, não o download real.
 
+## Testar um trecho com planilha real (Sheets) sem foto
+Usado em 15/12 para a gravação: criar um workflow temporário com **cópia exata** dos nós do trecho (gerada do JSON do rascunho), trocando só as entradas por nós Code com o mesmo nome (`Buscar Grupo`, `Validador`, `Planilha Final`) e `Enviar reaction` por um Code que devolve o emoji. O `Planilha Final` de teste só aceita ids das planilhas TESTE. Disparar pelo webhook com `curl`; desativar e arquivar ao terminar (endereço público). O de 15/12 é `YHgubMs7kIbyHKTk` (arquivado).
+- Planilhas de teste (pasta do modelo `1ywvdW1MDPh28SbtSqMo8UJmFcgJiOUto`; podem ir para a lixeira): "TESTE CLAUDE - gravação simultânea" `1BmpqVCjd_iABg9SvY7D2QiCN7_RNwBWPKCRcL_KyaHA`, "TESTE CLAUDE - cópia da 27285" `1u2_nuoQiyPjygG-08VkJ4jfU8No-y67gU9d-yC2VALk`, "TESTE CLAUDE - escola nova do modelo" `1JSDkNuRZeqADm7nB3DQOIANBXwk4HDllsXH5S5Mnc3s`.
+- Cópia do modelo feita com o conector do Drive sem `parentId` nasce na pasta do original; uma cópia de planilha de escola nasceria na pasta das escolas e o Inventário poderia escolhê-la. Sempre passar `parentId` da pasta do modelo.
+- Ler resultados com `includeData` + `nodeNames` em nós pequenos (`Enviar reaction`, `Inserir na Planilha`, `Cota na Gravação?`), nunca no Webhook.
+
 ## Inspeção de execuções
 Nunca `includeData` em Webhook, Convert to File, DADOS. Usar `nodeNames` + `truncateData:1` em nós pequenos.

@@ -9,17 +9,16 @@ confidence: high
 created_at: 2026-12-14
 updated_at: 2026-12-15
 source_ids: [CTX-SRC-20261214-handoff-iv]
-related: [CTX-FCT-20261215-production-results-daee5a4d, CTX-RSK-20261215-no-workflow-rollback, CTX-FCT-20261214-reaction-emojis, CTX-FCT-20261214-drive-sheets-structure, CTX-EXP-20261214-manual-photo-queue]
+related: [CTX-FCT-20261215-production-results-daee5a4d, CTX-RSK-20261215-no-workflow-rollback, CTX-FCT-20261214-reaction-emojis, CTX-FCT-20261214-drive-sheets-structure, CTX-EXP-20261214-manual-photo-queue, CTX-EXP-20261215-concurrent-write-methods, CTX-DEC-20261215-insert-at-top]
 valid_from: 2026-12-14
 revisit_at: null
 ---
 
 # IV - Inventário
 
-- Id `ZPSEPiNXGXbLJ2FJ`, 63 nós.
-- Versão publicada (produção): `daee5a4d-476f-4d46-9343-9b9f08c783ea` (publicada em 14/12 ~08:03 BRT, 63 nós): ⏳ na chegada + nova tentativa em 429 + foto com ou sem base64. Rascunho = publicada.
-- Conferida em 15/12 ~09:46 BRT: continua sendo a publicada e a única do histórico.
-- **Não há versão anterior para reverter**: `0fbc39b8` e `eedce2b8` foram apagadas pelo n8n (`CTX-RSK-20261215-no-workflow-rollback`). Cópia da atual: `backups/n8n/IV-Inventario_daee5a4d_2026-12-14.json`.
+- Id `ZPSEPiNXGXbLJ2FJ`, 64 nós.
+- Versão publicada (produção): **`f11752a1-8f5b-45c2-9715-235bfe9abe54`** (publicada em 15/12/2026 ~20:55 BRT): gravação no topo via `batchUpdate` + reconferência na nova tentativa. Rascunho = publicada.
+- Anterior: `daee5a4d-476f-4d46-9343-9b9f08c783ea` (14/12 ~08:03 BRT, 63 nós). Cópias: `backups/n8n/IV-Inventario_f11752a1_2026-12-15.json` e `backups/n8n/IV-Inventario_daee5a4d_2026-12-14.json` (o n8n apaga versões antigas: `CTX-RSK-20261215-no-workflow-rollback`).
 
 ## Etapas
 1. Filter da mensagem de imagem.
@@ -38,8 +37,16 @@ revisit_at: null
 ## Nova tentativa em erro de cota (desde `2fca7eb0`/`daee5a4d`)
 - `Analisar imagem` (erro) → `Cota no Gemini?` → `Esperar Gemini` (20–60 s aleatórios) → `DADOS` → `Convert to File` → `Analisar imagem`.
 - `Buscar Existencia` (erro vem na saída normal) → `Cota na Leitura?` → `Esperar Leitura` → `Formato Planilha` → `Buscar Existencia`; sem erro de cota → `Message reaction` como antes.
-- `Inserir na Planilha` (erro) → `Cota na Gravação?` → `Esperar Gravação` → `Message reaction` → `Validar Existencia` → `Inserir na Planilha` (refaz a checagem de duplicado).
-- Os IFs retentam se o erro casar com `too many requests|429|quota|rate limit|RESOURCE_EXHAUSTED|UNAVAILABLE|503|timeout…` e `$runIndex < 4` (até 5 tentativas no total); senão, ⚠️ como antes.
+- `Inserir na Planilha` (erro) → `Cota na Gravação?` → `Esperar Gravação` → **`Formato Planilha`** → `Buscar Existencia` → … (desde `f11752a1` consulta o serial de novo antes de regravar; antes reaproveitava a consulta velha e podia duplicar).
+- `Message reaction`: se o serial já existe **e** `$('Inserir na Planilha').isExecuted` (a gravação desta foto já foi tentada), reage ✅/👀 e não grava de novo; o Google às vezes grava mesmo respondendo erro. Testado: `$('Nó').first()` devolve a execução mais recente do nó no loop.
+- Os IFs retentam se o erro casar com a regex de erro temporário e `$runIndex < 4` (até 5 tentativas no total); senão, ⚠️. A da gravação inclui também `50[0234]|internal error|backend error|ECONNABORTED|aborted` (tempo esgotado do HTTP chega como "The connection was aborted" com causa "timeout of 60000ms exceeded").
+
+## Gravação na planilha (desde `f11752a1`)
+`Validar Existencia` → `Montar Linha` (Code) → `Inserir na Planilha` (HTTP Request 4.2, `POST https://sheets.googleapis.com/v4/spreadsheets/<doc_id>:batchUpdate`, credencial predefinida `googleSheetsOAuth2Api` `eS7leobUGsFweJmh`, timeout 60 s, saída de erro → `Cota na Gravação?`).
+- Corpo: `insertDimension` na linha 2 (`inheritFromBefore:false`, copia a formatação da linha de baixo) + `pasteData` (tabulação) com as colunas A–R, S vazia e as fórmulas de T/U (`=IFERROR(VLOOKUP(D2;MAP_FAB;2;0);"")`, `=IFERROR(VLOOKUP(D2&"|"&E2;MAP_MOD;2;0);"")`).
+- `sheetId` fixo `993382640` (aba "Equipamentos de Hardware", igual no modelo e nas 5 planilhas de escola em 15/12). Se mudar: erro 400 → ⚠️.
+- Valores começando com `= + - @ " '` ganham apóstrofo (texto puro); tabulação/quebra de linha viram espaço.
+- Por quê: `CTX-EXP-20261215-concurrent-write-methods`, `CTX-DEC-20261215-insert-at-top`.
 - Retry embutido de `Analisar imagem` e `Inserir na Planilha` desligado (tentava em 1–5 s e gastava cota). `Buscar Existencia` passou a usar `$('Validador').first()` em vez de `.item`.
 - As execuções em espera seguram a foto na memória por até ~1 min por tentativa (Wait < 65 s fica no processo).
 
@@ -48,4 +55,4 @@ revisit_at: null
 - Entre `Planilha Final` e `DADOS`: IF `Base64 no Webhook?` → sim: `DADOS`; não: `Baixar Foto` (HTTP `POST http://evolution-api:8080/chat/getBase64FromMediaMessage/{instance}`, corpo `{message:{key, message}, convertToMp4:false}`, 3 tentativas a cada 2 s, saída de erro → `Emoji Erro` ⚠️).
 - `DADOS.base64` = base64 do webhook, se houver; senão, o do `Baixar Foto`.
 
-Nós de Sheets citados: "Buscar Existencia", "Inserir na Planilha". Nós com base64 grande: Webhook, Convert to File, DADOS.
+Nós de Sheets citados: "Buscar Existencia" (nó Google Sheets) e "Inserir na Planilha" (HTTP Request desde `f11752a1`). Nós com base64 grande: Webhook, Convert to File, DADOS.

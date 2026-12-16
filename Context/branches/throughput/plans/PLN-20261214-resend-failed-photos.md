@@ -4,7 +4,7 @@ type: plan
 title: Reenviar fotos que falharam ou ficaram sem reação
 branch: throughput
 tags: [rate-limit, crash, inventory]
-status: planned
+status: cancelled
 created_at: 2026-12-14
 updated_at: 2026-12-15
 source_ids: [CTX-SRC-20261214-handoff-iv]
@@ -12,6 +12,8 @@ related: [CTX-FCT-20261214-batch-429-analysis, CTX-FCT-20261214-n8n-crash-202612
 ---
 
 # Reenviar fotos pendentes
+
+> **Cancelado em 15/12/2026:** o usuário confirmou que os lotes de 13–14/12 eram teste. Nada a reenviar.
 
 Ação do usuário (técnico), não do agente.
 

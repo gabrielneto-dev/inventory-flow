@@ -17,8 +17,9 @@ Path: `branches/throughput/` · Status: active · Tags: rate-limit, queue, concu
 - Por que lotes grandes dão ⚠️ → `CTX-FCT-20261214-batch-429-analysis`
 - Fila manual (falhou, não repetir) → `CTX-EXP-20261214-manual-photo-queue`
 - Fila nativa do n8n / limite de concorrência → `CTX-RES-20261214-n8n-concurrency-limit`
-- ✅ sem linha na planilha → `CTX-FCT-20261215-sheets-append-race` (correção pendente: `CTX-PLN-20261215-fix-concurrent-append`)
-- Resultado real da versão atual → `CTX-FCT-20261215-production-results-daee5a4d`
+- ✅ sem linha na planilha → `CTX-FCT-20261215-sheets-append-race` (corrigido em `f11752a1`; métodos testados: `CTX-EXP-20261215-concurrent-write-methods`)
+- Por que a linha nova entra no topo → `CTX-DEC-20261215-insert-at-top`
+- Resultado real da versão anterior (`daee5a4d`) → `CTX-FCT-20261215-production-results-daee5a4d`
 - Webhook sem base64 (em andamento) → `CTX-PLN-20261214-webhook-without-base64`
 - O que fazer a seguir → `CTX-PLN-20261214-throughput-roadmap`
 
@@ -26,18 +27,21 @@ Path: `branches/throughput/` · Status: active · Tags: rate-limit, queue, concu
 Path: `branches/infrastructure/` · Status: active · Tags: server, docker, crash
 - Queda do n8n 14/12 → `CTX-FCT-20261214-n8n-crash-20261214`
 - Comandos de diagnóstico (usuário roda via SSH) → `CTX-PLN-20261214-diagnose-crash`
+- Hospedagem (docker compose, memória) → `CTX-FCT-20261214-n8n-hosting`
+- Dar mais memória ao n8n (nada feito) → `CTX-PLN-20261215-n8n-memory-headroom`
 
 ### workflows
 Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
 - Ids dos workflows e Data Tables → `_index.md`
 - Etapas do processamento da foto → `CTX-FCT-20261214-inventory-workflow`
 - Emojis → `CTX-FCT-20261214-reaction-emojis`
-- Reverter versão do workflow (não dá) → `CTX-RSK-20261215-no-workflow-rollback`
+- Reverter versão do workflow (só pelas cópias em `backups/n8n/`) → `CTX-RSK-20261215-no-workflow-rollback`
 - Comandos `#1`/`#2` → `CTX-FCT-20261214-config-workflows`
 
 ### google-workspace
 Path: `branches/google-workspace/` · Status: active · Tags: google-drive, google-sheets, gemini
-- Ids de pastas/planilhas, padrão de nomes → `CTX-FCT-20261214-drive-sheets-structure`
+- Ids de pastas/planilhas, padrão de nomes, `sheetId` da aba, fórmulas T/U → `CTX-FCT-20261214-drive-sheets-structure`
+- Como gravar no Sheets sem perder linha → `CTX-EXP-20261215-concurrent-write-methods`
 - Cota do Sheets → `CTX-FCT-20261214-sheets-read-quota`
 
 ### whatsapp
@@ -47,7 +51,7 @@ Path: `branches/whatsapp/` · Status: active · Tags: evolution-api, groups, pre
 
 ### testing
 Path: `branches/testing/` · Status: active · Tags: testing
-- Como testar sem poluir (payload "AAAA", grupo Samsung Go) → `CTX-FCT-20261214-safe-test-procedure`
+- Como testar sem poluir (payload "AAAA", grupo Samsung Go, trecho com planilhas TESTE) → `CTX-FCT-20261214-safe-test-procedure`
 - O que foi / não foi testado → `CTX-FCT-20261214-test-coverage`
 
 ## Global (`global/`)

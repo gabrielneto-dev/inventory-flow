@@ -7,7 +7,7 @@ tags: [reactions, whatsapp]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-14
+updated_at: 2026-12-15
 source_ids: [CTX-SRC-20261214-handoff-iv]
 ---
 
@@ -16,8 +16,8 @@ source_ids: [CTX-SRC-20261214-handoff-iv]
 | Emoji | Significado |
 |---|---|
 | ⏳ | Recebida, em processamento (desde `daee5a4d`). Se ficar, a foto se perdeu: reenviar |
-| ✅ | Serial inserido |
-| 🔄 | Duplicado |
+| ✅ | Serial inserido (desde `f11752a1`, também quando a gravação deu erro mas a reconferência achou a linha desta foto) |
+| 🔄 | Duplicado (serial já estava na planilha antes desta foto) |
 | 👀 | Inserido, revisar |
 | 📷 | Ilegível / JSON inválido do Gemini |
 | ❌ | Tamanho de serial errado |

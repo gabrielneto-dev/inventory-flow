@@ -1,20 +1,24 @@
 ---
 id: CTX-PLN-20261215-fix-concurrent-append
 type: plan
-title: PENDENTE — corrigir a perda de linhas quando várias fotos gravam juntas
+title: Corrigir a perda de linhas quando várias fotos gravam juntas (feito em f11752a1)
 branch: throughput
 tags: [google-sheets, inventory, execution]
-status: planned
+status: completed
 confidence: medium
 created_at: 2026-12-15
 updated_at: 2026-12-15
-related: [CTX-FCT-20261215-sheets-append-race, CTX-PLN-20261214-throughput-roadmap, CTX-DEC-20261214-interim-batch-limit]
-revisit_at: quando o usuário pedir
+related: [CTX-FCT-20261215-sheets-append-race, CTX-EXP-20261215-concurrent-write-methods, CTX-DEC-20261215-insert-at-top, CTX-PLN-20261214-throughput-roadmap, CTX-DEC-20261214-interim-batch-limit]
+revisit_at: null
 ---
 
 # Corrigir a gravação simultânea
 
-**Adiado pelo usuário em 15/12/2026** ("grave no contexto pra fazer mais tarde"). Nada foi alterado no n8n: produção segue na `daee5a4d`. Só começar quando ele pedir.
+## Resultado (15/12/2026, à noite)
+**Feito e publicado** com aprovação do usuário: IV - Inventário `f11752a1-8f5b-45c2-9715-235bfe9abe54`. O passo 3 abaixo (`useAppend`) foi testado e **não funciona**; a solução foi outra (`CTX-EXP-20261215-concurrent-write-methods`, `CTX-DEC-20261215-insert-at-top`). Pendente só o passo 7: um lote real conferido na planilha.
+
+## Plano original (histórico)
+Adiado pelo usuário de manhã em 15/12 e retomado à noite.
 
 Problema e causa: `CTX-FCT-20261215-sheets-append-race`.
 

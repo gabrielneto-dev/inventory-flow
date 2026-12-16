@@ -1,14 +1,14 @@
 ---
 id: CTX-FCT-20261215-sheets-append-race
 type: fact
-title: ✅ sem linha na planilha — gravações simultâneas escrevem na mesma linha
+title: ✅ sem linha na planilha — gravações simultâneas escreviam na mesma linha (corrigido em f11752a1)
 branch: google-workspace
 tags: [google-sheets, inventory, execution]
 status: active
 confidence: verified
 created_at: 2026-12-15
 updated_at: 2026-12-15
-related: [CTX-PLN-20261215-fix-concurrent-append, CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261215-production-results-daee5a4d, CTX-PLN-20261214-throughput-roadmap]
+related: [CTX-PLN-20261215-fix-concurrent-append, CTX-EXP-20261215-concurrent-write-methods, CTX-DEC-20261215-insert-at-top, CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261215-production-results-daee5a4d, CTX-PLN-20261214-throughput-roadmap]
 valid_from: 2026-12-13
 ---
 
@@ -23,9 +23,9 @@ valid_from: 2026-12-13
 ## Causa (código do n8n, branch master, `append.operation.ts`)
 `Inserir na Planilha` usa `append` com `options: {}`. Sem `useAppend`, o nó lê a planilha, calcula `lastRow = linhas + 1` e grava nessa posição fixa. Execuções simultâneas calculam a mesma linha e uma sobrescreve a outra.
 
-## Correção proposta (não feita)
-Adiada pelo usuário em 15/12; passos em `CTX-PLN-20261215-fix-concurrent-append`.
-Ligar a opção `useAppend` ("Minimize API Calls") no nó: usa o acréscimo da API do Sheets e também gasta menos leituras. **Testar antes** numa cópia: se o modelo tiver fórmulas pré-preenchidas até o fim, o acréscimo pode cair longe da última linha preenchida, e a segurança com gravações simultâneas precisa ser medida.
+## Correção (em produção desde 15/12/2026 ~21h BRT, versão `f11752a1`)
+`Inserir na Planilha` virou uma chamada HTTP `batchUpdate` que insere a linha 2 e a preenche no mesmo pedido (`CTX-DEC-20261215-insert-at-top`). `useAppend` **não resolve** (testado): ver `CTX-EXP-20261215-concurrent-write-methods`.
+Comprovado só em cópias de planilha (22 simultâneas, nada perdido). Ainda falta um lote real conferido na planilha da escola.
 
 ## Como conferir perdas
 Comparar os seriais nos nomes das fotos (Drive, `<CIE> - <serial> - <data>`) com a coluna NÚMERO DE SÉRIE.

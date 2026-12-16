@@ -15,7 +15,7 @@ updated_at: 2026-12-15
 Workflows do n8n que formam o IV, Data Tables, comandos e código de reações.
 
 ## Estado atual
-Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. Inventário publicado `daee5a4d` (⏳ na chegada, nova tentativa em erro de cota, aceita foto sem base64). Sem versão anterior para reverter.
+Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. Inventário publicado `f11752a1` (15/12 noite: gravação no topo via `batchUpdate`, nova tentativa que reconfere o serial; mantém ⏳, nova tentativa em erro de cota, foto sem base64). Anterior `daee5a4d` só em `backups/n8n/`.
 
 ## Conceitos centrais
 - Webhook único no Roteador; sub-workflows chamados com `waitForSubWorkflow:false`.
@@ -37,7 +37,6 @@ Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. In
 - CTX-DEC-20261214-global-config-state (global)
 
 ## Perguntas abertas
-- CTX-QUE-20261215-router-ignored-messages
 - CTX-QUE-20261214-wait-for-subworkflow-impact (throughput)
 - CTX-QUE-20261214-config-changed-2341 (global)
 

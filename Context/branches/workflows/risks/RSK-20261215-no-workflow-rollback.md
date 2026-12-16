@@ -29,3 +29,4 @@ related: [CTX-FCT-20261214-inventory-workflow]
 - A cópia do Cofigs contém o número do bot (faz parte do código que detecta menção).
 - **Não coberto**: conteúdo das Data Tables, credenciais, planilhas. Cópias só neste computador.
 - **Falta**: repetir a cópia a cada publicação.
+- **15/12 noite**: publicada a `f11752a1`; cópias da nova e da anterior em `backups/n8n/` (`IV-Inventario_f11752a1_2026-12-15.json`, `IV-Inventario_daee5a4d_2026-12-14.json`). Para voltar: importar a cópia anterior num rascunho e publicar (não testado).

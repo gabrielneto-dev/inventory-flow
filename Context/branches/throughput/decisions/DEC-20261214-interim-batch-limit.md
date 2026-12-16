@@ -28,5 +28,8 @@ Reduz o pico de leituras no Sheets. O número 8 é estimativa, **não medido**.
 ## Atualização (15/12)
 Com a `daee5a4d`, um lote real de 10 fotos passou sem ⚠️ nem nova tentativa. **Correção:** as reações saíram certas, mas 7 das 9 linhas se perderam (`CTX-FCT-20261215-sheets-append-race`). Até corrigir, mandar **uma foto por vez**, esperando a reação final. O lote de 22 sem nova tentativa deu 6 ⚠️.
 
+## Atualização (15/12, noite)
+Gravação simultânea corrigida em `f11752a1` (testada em cópias com 22 simultâneas). A orientação "uma foto por vez" pode cair **depois** que um lote real de ~10 fotos for conferido na planilha da escola. Até lá, manter.
+
 ## Consequences
 Atrito para o técnico. Deve ser substituída quando o roteiro de throughput for concluído.

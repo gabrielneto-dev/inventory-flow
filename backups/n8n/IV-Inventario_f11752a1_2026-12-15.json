@@ -1,0 +1,2523 @@
+{
+  "name": "IV - Inventário",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        416
+      ],
+      "id": "98900e7f-319c-4293-9daa-f41ab57f5ea8",
+      "name": "Convert to File",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "text": "Analise a imagem, que é a foto de um notebook (tela de BIOS, tela do Chromebook ou etiqueta), e responda SOMENTE com um JSON válido, sem markdown e sem texto extra, com exatamente estas chaves:\n\n\"serial\": número de série do equipamento. Onde procurar: (1) campo \"Serial Number\" da tela de BIOS; (2) texto após \"SN:\" na tela do Chromebook (não confunda com \"ADID:\"); (3) campo \"S/N\" ou \"SN\" de uma etiqueta. Nunca use UUID, SKU, Asset Tag, Product Name ou outro campo. Atenção a 0 (zero) x O e a 1 x I. Transcreva exatamente. Se não estiver totalmente legível, use \"NAO_LEGIVEL\".\n\n\"tarja_texto\": texto escrito na tarja. A tarja é um retângulo ou faixa colorida com texto, adicionada por edição sobre a foto (não faz parte do notebook físico). Ignore todo texto que esteja na tela do equipamento. Transcreva exatamente como está escrito, com a mesma grafia, acentos e maiúsculas. Se houver mais de uma tarja, use a maior. Se não houver tarja, use null.\n\n\"tarja_cor_fundo\": cor de preenchimento do retângulo da tarja. Use exatamente um destes valores: \"vermelho\", \"verde\", \"amarelo\", \"rosa\", \"preto\", \"branco\", \"outro\". Se a cor for ambígua, use \"outro\" (não chute). Ignore cores da tela do notebook. Se não houver tarja, use null.\n\n\"tarja_cor_texto\": cor das letras escritas na tarja. Use exatamente um destes valores: \"vermelho\", \"verde\", \"amarelo\", \"rosa\", \"preto\", \"branco\", \"outro\". Se a cor for ambígua, use \"outro\". Se não houver tarja, use null.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1024,
+        416
+      ],
+      "id": "843f253e-cda0-4cb9-a360-c9f4a1a41c68",
+      "name": "Analisar imagem",
+      "retryOnFail": false,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Jgq05YGxLMuNA13K",
+          "name": "LLM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Buscar Grupo').first().json;\nconst REVISAR_SEM_TARJA = false;\n\nconst CORES_FUNDO = ['vermelho', 'verde', 'amarelo', 'rosa', 'preto', 'branco', 'outro'];\nconst CORES_TEXTO = ['vermelho', 'verde', 'amarelo', 'rosa', 'preto', 'branco', 'outro'];\n\nconst MAPA = {\n  verde:    { status_do_equipamento: 'Disponível', avaliacao_do_tecnico: 'Bom' },\n  amarelo:  { status_do_equipamento: 'Disponível', avaliacao_do_tecnico: 'Desgaste natural' },\n  preto:    { status_do_equipamento: 'Disponível', avaliacao_do_tecnico: 'Mau uso' },\n  vermelho: { status_do_equipamento: 'Inservível', avaliacao_do_tecnico: 'Mau uso' },\n  rosa:     { status_do_equipamento: 'Inservível', avaliacao_do_tecnico: 'Desgaste natural' }\n};\n\n// ===== PARSE DA RESPOSTA DO GEMINI =====\n// o JSON pode vir dividido em várias partes de texto: junta todas (ignora partes só com thoughtSignature)\nconst parts = $('Analisar imagem').first().json.content?.parts ?? [];\nconst raw = parts\n  .filter(p => typeof p.text === 'string')\n  .map(p => p.text)\n  .join('')\n  .replace(/```json|```/g, '')\n  .trim();\n\nlet d = null;\ntry { d = JSON.parse(raw); } catch (e) {}\n\nconst norm = (s) => (s === null || s === undefined)\n  ? null\n  : s.toString().trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');\n\nconst normCor = (v, lista) => {\n  const c = norm(v);\n  if (c === null || c === '' || c === 'null') return null;\n  return lista.includes(c) ? c : 'outro';\n};\n\n// ===== SERIAL: legibilidade e tamanho (tam_serial vem do grupo, ex.: \"14,15,16\") =====\nconst tamanhos = String(cfg.tam_serial ?? '').split(',').map(s => Number(s.trim())).filter(Boolean);\nconst sn = (d?.serial ?? '').toString().toUpperCase().replace(/[^A-Z0-9]/g, '');\nconst legivel = sn !== '' && !sn.includes('NAOLEGIVEL');\nconst tamanhoOk = tamanhos.length === 0 ? sn.length >= 6 : tamanhos.includes(sn.length);\nconst valido = legivel && tamanhoOk;\n\n// ===== TARJA =====\nlet tarja_texto = d?.tarja_texto ?? null;\nif (tarja_texto !== null) {\n  tarja_texto = tarja_texto.toString().trim();\n  if (tarja_texto === '' || tarja_texto.toLowerCase() === 'null') tarja_texto = null;\n}\nconst tarja_cor_fundo = normCor(d?.tarja_cor_fundo, CORES_FUNDO);\nconst tarja_cor_texto = normCor(d?.tarja_cor_texto, CORES_TEXTO);\n\nconst fundoMapeado = MAPA[tarja_cor_fundo] ? tarja_cor_fundo : null;\nconst textoMapeado = MAPA[tarja_cor_texto] ? tarja_cor_texto : null;\nconst tarja_cor = fundoMapeado ?? textoMapeado ?? tarja_cor_fundo ?? tarja_cor_texto;\nconst tarja_cor_origem = fundoMapeado ? 'fundo' : (textoMapeado ? 'texto' : null);\nconst tarja_inconsistente = (tarja_texto === null) !== (tarja_cor === null);\n// Sem tarja: assume Disponível / Bom. Com tarja fora do mapa (branco/outro), continua null e vai para revisão.\nconst SEM_TARJA = { status_do_equipamento: 'Disponível', avaliacao_do_tecnico: 'Bom' };\nconst st = MAPA[tarja_cor] ?? (tarja_cor === null ? SEM_TARJA : { status_do_equipamento: null, avaliacao_do_tecnico: null });\n\n// ===== REVISÃO =====\nconst motivos = [];\nif (d === null) motivos.push('json_invalido');\nif (!legivel) motivos.push('serial_ilegivel');\nelse if (!tamanhoOk) motivos.push('serial_tamanho:' + sn.length);\nif (tarja_inconsistente) motivos.push('tarja_inconsistente');\nif (tarja_cor !== null && !MAPA[tarja_cor]) motivos.push('cor_fora_do_mapa:' + tarja_cor);\nif (fundoMapeado && textoMapeado && fundoMapeado !== textoMapeado && textoMapeado !== 'preto') motivos.push('conflito_cor:' + textoMapeado + '/' + fundoMapeado);\nif (REVISAR_SEM_TARJA && tarja_texto === null && tarja_cor === null) motivos.push('sem_tarja');\n\nreturn [{ json: {\n  parse_ok: d !== null,\n  grupo: cfg.name_group,\n  sn,\n  valido,\n  tarja_texto,\n  tarja_cor_fundo,\n  tarja_cor_texto,\n  tarja_cor,\n  tarja_cor_origem,\n  tarja_inconsistente,\n  status_do_equipamento: st.status_do_equipamento,\n  avaliacao_do_tecnico: st.avaliacao_do_tecnico,\n  revisar: motivos.length > 0,\n  motivo_revisao: motivos.join(', ')\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        336
+      ],
+      "id": "acc8a4be-784f-4172-9d61-b27009e41818",
+      "name": "Validador"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "820b8370-fe76-4f62-8e63-e8e23d7770ec",
+              "leftValue": "={{ $('Validador').first().json.valido }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1472,
+        336
+      ],
+      "id": "70c40ce2-6997-4e0e-be83-13549dfcca61",
+      "name": "Validar"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $('Validador').first().json;\nconst cfg = $('Buscar Grupo').first().json;\nconst alvo = $('Planilha Final').first().json;   // CIE e planilha da escola ativa\n\nreturn [{\n  json: {\n    cie: alvo.cie,\n    ure: \"JALES\",\n    ambiente: \"Pedagógico\",\n    categoria_do_equipamento: cfg.categoria,\n    fabricante: cfg.fabricante,\n    modelo: cfg.modelo,\n    hostname: null,\n    numero_de_serie: data.sn,\n    id_de_controle_interno_de_ue: null,\n    status_do_equipamento: data.status_do_equipamento,\n    avaliacao_do_tecnico: data.avaliacao_do_tecnico,\n    descricao: data.tarja_texto,\n    data_de_abertura_do_chamado: null,\n    numero_do_chamado: null,\n    data_da_visita: $now.setZone('America/Sao_Paulo').toFormat('dd/MM/yyyy'),\n    tecnico_responsavel: null,\n    status_da_visita: \"Concluída\",\n    observacoes: null\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        272
+      ],
+      "id": "32b80edf-5e46-4b66-b932-7e6f3640e30a",
+      "name": "Formato Planilha"
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $('Validador').first().json;\nconst b = $('Buscar Existencia').first().json; // última consulta (a nova tentativa consulta de novo)\n// a gravação desta foto já foi tentada? (deu erro de tempo/cota e voltou para reconferir)\n// o Google às vezes grava mesmo respondendo erro: achar o serial agora é a nossa própria linha, não duplicado\nconst jaTentouGravar = $('Inserir na Planilha').isExecuted;\nlet emoji;\nif (b.error) emoji = '⚠️';                                  // falha ao consultar a planilha: não insere\nelse if (b.row_number && !jaTentouGravar) emoji = '🔄';     // duplicado: não insere\nelse if (v.revisar) emoji = '👀';                           // inserido, mas precisa de revisão\nelse emoji = '✅';\nreturn [{ json: { emoji } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        272
+      ],
+      "id": "eac92f45-11df-4923-8498-d04ffc027e99",
+      "name": "Message reaction"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6e4b6b09-3f66-469b-8a27-1dc3d8f0a861",
+              "leftValue": "={{ !$('Buscar Existencia').first().json.row_number && !$('Buscar Existencia').first().json.error }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2368,
+        272
+      ],
+      "id": "36b86888-9ab8-4bad-a08c-fc24ff0fd101",
+      "name": "Validar Existencia"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Planilha Final').first().json.doc_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Equipamentos de Hardware"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "NÚMERO DE SÉRIE",
+              "lookupValue": "={{ $('Validador').first().json.sn }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        272
+      ],
+      "id": "2cd33b37-173d-4313-b553-fa12fa604a19",
+      "name": "Buscar Existencia",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendReaction/{{ encodeURIComponent($('Webhook').first().json.body.instance) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  key: {\n    remoteJid: $('Webhook').first().json.body.data.key.remoteJid,\n    fromMe: false,\n    id: $('Webhook').first().json.body.data.key.id,\n    participant: $('Webhook').first().json.body.data.key.participant\n  },\n  reaction: $json.emoji\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3040,
+        368
+      ],
+      "id": "b0b150e0-eb5f-4af7-a72e-858a17765a8e",
+      "name": "Enviar reaction",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "52cda72b-f49e-4f0d-a997-06c773b4e7a6",
+              "leftValue": "={{ !!$('Buscar Grupo').first().json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cafc40c3-5e60-4d8d-ab4b-7d46d54fb946",
+              "leftValue": "={{ $('Webhook').first().json?.body?.data?.messageType === 'imageMessage' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "703b70f9-cf74-4e5d-b162-050505baff6a",
+              "leftValue": "={{ $('Webhook').first().json.body.data.key.fromMe }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        128,
+        480
+      ],
+      "id": "ed962c2f-911f-46ab-b342-2a44ce4a393b",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "hxp6I3ABIGahSyug",
+          "mode": "list",
+          "cachedResultName": "ure - config inventory",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/hxp6I3ABIGahSyug"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_group",
+              "keyValue": "={{ $('Webhook').first().json.body.data.key.remoteJid }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        480
+      ],
+      "id": "45ea437d-5947-4361-ab19-8bf7adbad5ec",
+      "name": "Buscar Grupo",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2bcef2cf-d830-4b72-b97f-1e52292773a0",
+              "leftValue": "={{ !!$('Webhook').first().json.body?.data?.message?.base64 || !!$('Webhook').first().json.body?.data?.message?.imageMessage }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        352,
+        480
+      ],
+      "id": "8bee3401-9dff-4c2d-a55a-bb4806f237ee",
+      "name": "Filtro de Base64"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7ecab685-fb9f-46fb-b4c8-788a2818a950",
+              "name": "instance",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.instance }}"
+            },
+            {
+              "id": "7b160451-db86-4e9c-a4d2-dec10378e360",
+              "name": "group_number",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.remoteJid }}"
+            },
+            {
+              "id": "e7a1a41e-b9ab-45ed-a657-c97abeb2f863",
+              "name": "my_number",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.participant }}"
+            },
+            {
+              "id": "9409e666-ece4-4724-b991-7597271aff1a",
+              "name": "sender_number",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.participantAlt }}"
+            },
+            {
+              "id": "c9920ff7-26ce-4543-b445-a8bc93b12a3a",
+              "name": "server_url",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.server_url }}"
+            },
+            {
+              "id": "6908c4e7-dc99-4ddb-8b8c-d415173d7de2",
+              "name": "id_message",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.key.id }}"
+            },
+            {
+              "id": "4d7f26d9-5f05-4cf9-9552-7c3b0dced3dd",
+              "name": "base64",
+              "type": "string",
+              "value": "={{ $('Webhook').first().json.body.data.message.base64 || ($('Baixar Foto').isExecuted ? $('Baixar Foto').first().json.base64 : '') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        416
+      ],
+      "id": "cabf5c20-a7b0-40fb-b34a-a3a80c42037e",
+      "name": "DADOS"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('Validador').first().json.motivo_revisao || '';\n// serial lido com tamanho errado = ❌ ; ilegível / JSON inválido = 📷\nreturn [{ json: { emoji: m.includes('serial_tamanho') ? '❌' : '📷' } }];"
+      },
+      "id": "88b66392-194a-4189-9aff-06a7424275d8",
+      "name": "Emoji Recusa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1c2d3e4-0001-4a00-8000-000000000001",
+              "name": "emoji",
+              "type": "string",
+              "value": "={{ $('Message reaction').first().json.emoji }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6c729044-4c17-4013-ad02-ce5e95f6b9a3",
+      "name": "Emoji Final",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2816,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1c2d3e4-0002-4a00-8000-000000000002",
+              "name": "emoji",
+              "type": "string",
+              "value": "⚠️"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d38e0009-a77f-4ae1-87e1-9c2d3664216b",
+      "name": "Emoji Erro",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2816,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "17b36937-3437-4d17-8105-e65978cd3a5e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -320,
+        480
+      ]
+    },
+    {
+      "id": "1ba2789d-9e66-49d8-8100-3919cdb9d4ab",
+      "name": "Buscar Estado",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        640
+      ],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "ure - config",
+          "cachedResultUrl": "/projects/H1A9jYKkinyNaNG8/datatables/RbU23pzBfsKxLW9a",
+          "mode": "list",
+          "value": "RbU23pzBfsKxLW9a"
+        },
+        "operation": "get",
+        "resource": "row",
+        "returnAll": true
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "28f065b7-be3d-4c24-b142-5d4d0a629836",
+      "name": "Resolver Estado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        640
+      ],
+      "parameters": {
+        "jsCode": "// Estado global definido em IV - Cofigs (#1 escola/CIE, #2 inventário)\nconst rows = $input.all().map(i => i.json).filter(r => r && r.name);\nconst get = n => rows.find(r => r.name === n);\nconst dia = v => v ? new Date(v).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) : null;\nconst hoje = dia(new Date());\n\nconst cie = get('cie_atual');\nconst esc = get('escola_atual');\nconst inv = get('inventario_atual');\nconst cieVal = String(cie?.value ?? '').trim();\nconst invVal = String(inv?.value ?? '').trim();\n\nlet emoji = null, motivo = '';\nif (!/^\\d+$/.test(cieVal)) { emoji = '🏫'; motivo = 'sem_cie'; }\nelse if (dia(cie.updatedAt) !== hoje) { emoji = '🏫'; motivo = 'cie_de_outro_dia'; }\nelse if (!/^\\d+$/.test(invVal)) { emoji = '📂'; motivo = 'sem_inventario'; }\n\nreturn [{ json: { emoji, motivo, cie: cieVal ? Number(cieVal) : null, escola: esc?.value ?? null, inventario: invVal } }];"
+      }
+    },
+    {
+      "id": "d4bd0c5e-bb56-446d-8fe4-7b3034b5a9a8",
+      "name": "Estado OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ !$json.emoji }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "71f61c31-3f8f-48fe-b678-46e899cd6eaa",
+      "name": "Buscar Pasta Inventário",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1248,
+        640
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "1ysRQMcq8R-ow_j6JhNoLWGy28Qd3b-DF"
+          },
+          "whatToSearch": "folders"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "id",
+            "name",
+            "mimeType"
+          ]
+        },
+        "queryString": "INVENTÁRIO",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "7bba84e5-0343-4581-b144-e5ad42729423",
+      "name": "Resolver Pasta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        640
+      ],
+      "parameters": {
+        "jsCode": "const est = $('Resolver Estado').first().json;\nconst norm = s => String(s ?? '').normalize('NFC').trim().toUpperCase().replace(/\\s+/g, ' ');\nconst alvo = norm('INVENTÁRIO ' + est.inventario);\nconst itens = $input.all().map(i => i.json);\n\nlet emoji = null, motivo = '', pasta_id = null;\nif (itens.some(j => j.error)) { emoji = '⚠️'; motivo = 'erro_drive_pasta'; }\nelse {\n  const achadas = itens.filter(j => j && j.id && norm(j.name) === alvo);\n  if (achadas.length === 0) { emoji = '📂'; motivo = 'pasta_inexistente'; }\n  else if (achadas.length > 1) { emoji = '⚠️'; motivo = 'pasta_duplicada'; }\n  else pasta_id = achadas[0].id;\n}\nreturn [{ json: { emoji, motivo, pasta_id } }];"
+      }
+    },
+    {
+      "id": "6a21403d-d671-4bdf-ae77-9bfa1fdd9123",
+      "name": "Pasta OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1696,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1000001-0000-4000-8000-000000000002",
+              "leftValue": "={{ !$json.emoji }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "caa93ef7-731d-4353-927d-9b2b7b4586b1",
+      "name": "Buscar Planilha da Escola",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1920,
+        640
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $json.pasta_id }}"
+          },
+          "whatToSearch": "files"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "id",
+            "name",
+            "mimeType"
+          ]
+        },
+        "queryString": "={{ $('Resolver Estado').first().json.cie }}",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "16147f4f-6807-4a30-aacf-611bb27afd46",
+      "name": "Resolver Planilha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        640
+      ],
+      "parameters": {
+        "jsCode": "const est = $('Resolver Estado').first().json;\nconst itens = $input.all().map(i => i.json);\nconst GSHEET = 'application/vnd.google-apps.spreadsheet';\n\nlet emoji = null, motivo = '', doc_id = null, doc_nome = null;\nif (itens.some(j => j.error)) { emoji = '⚠️'; motivo = 'erro_drive_planilha'; }\nelse {\n  // a chave confiável é o prefixo \"<CIE> - \" do nome do arquivo (o nome da escola varia)\n  const prefixo = new RegExp('^' + est.cie + '\\\\s*-\\\\s');\n  const doCie = itens.filter(j => j && j.id && prefixo.test(String(j.name ?? '').trim()));\n  const sheets = doCie.filter(j => j.mimeType === GSHEET);\n  if (sheets.length === 1) { doc_id = sheets[0].id; doc_nome = sheets[0].name; }\n  else if (sheets.length > 1) { emoji = '⚠️'; motivo = 'planilha_duplicada'; }\n  else if (doCie.length > 0) { emoji = '⚠️'; motivo = 'arquivo_nao_e_google_sheets'; }\n  else { emoji = '📂'; motivo = 'planilha_inexistente'; }\n}\nreturn [{ json: { emoji, motivo, doc_id, doc_nome, cie: est.cie } }];"
+      }
+    },
+    {
+      "id": "c3ae551f-a216-4c3e-8b4c-22a7a0867ac2",
+      "name": "Planilha OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2368,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "a1000001-0000-4000-8000-000000000003",
+              "leftValue": "={{ !$json.emoji }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "76492c7f-8819-4542-b93d-57dc52e8391c",
+      "name": "Precisa Criar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2368,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.motivo === 'planilha_inexistente' }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "50571850-3ba9-43c4-a83b-8148815b1f13",
+      "name": "Criar Planilha da Base",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3264,
+        880
+      ],
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1A6siwPPj3laka91eUJtBQ1Ctwxw3QTu-WBdfbaE60hM"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Resolver Pasta').first().json.pasta_id }}"
+        },
+        "name": "={{ $json.nome_arquivo }}",
+        "operation": "copy",
+        "options": {},
+        "resource": "file",
+        "sameFolder": false
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "b3aff9e5-f28d-4c35-af92-b4892c760bae",
+      "name": "Aguardar",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3488,
+        880
+      ],
+      "parameters": {
+        "amount": 2,
+        "unit": "seconds"
+      },
+      "webhookId": "79a4bb5c-8db9-4623-9368-0b6116fc77af"
+    },
+    {
+      "id": "ad08d834-e8ff-4c1f-82be-3308852e8194",
+      "name": "Conferir Cópias",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3712,
+        880
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Resolver Pasta').first().json.pasta_id }}"
+          },
+          "whatToSearch": "files"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "*"
+          ]
+        },
+        "queryString": "={{ $('Resolver Estado').first().json.cie }}",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "ff056775-7255-409a-a50f-e3cf6e947f37",
+      "name": "Resolver Cópia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3936,
+        880
+      ],
+      "parameters": {
+        "jsCode": "// Fotos simultâneas podem ter criado mais de uma cópia: a mais antiga vence; as outras vão para a lixeira.\nconst est = $('Resolver Estado').first().json;\nconst minha = $('Criar Planilha da Base').first().json;   // cópia criada por esta execução\nconst GSHEET = 'application/vnd.google-apps.spreadsheet';\nconst inicio = String(est.cie) + ' - ';\nconst itens = $input.all().map(i => i.json);\n\nconst candidatas = itens.some(j => j.error) ? [] : itens.filter(j => j && j.id && j.mimeType === GSHEET && String(j.name ?? '').trim().startsWith(inicio));\ncandidatas.sort((a, b) => String(a.createdTime ?? '').localeCompare(String(b.createdTime ?? '')) || String(a.id).localeCompare(String(b.id)));\n\nlet escolhida = minha, apagar_id = null;\nif (candidatas.some(j => j.id === minha.id)) {\n  escolhida = candidatas[0];\n  if (escolhida.id !== minha.id) apagar_id = minha.id;\n}\nreturn [{ json: { emoji: null, motivo: '', doc_id: escolhida.id, doc_nome: escolhida.name, cie: est.cie, criada: apagar_id === null, apagar_id } }];"
+      }
+    },
+    {
+      "id": "00f18b5c-e612-4ad5-8bfa-2d3246258dda",
+      "name": "Apagar Duplicada?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        4160,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b2000001-0000-4000-8000-000000000003",
+              "leftValue": "={{ !!$json.apagar_id }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c5f481d3-6821-46cc-81fb-36ec6d2959e1",
+      "name": "Apagar Duplicada",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4384,
+        800
+      ],
+      "parameters": {
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.apagar_id }}"
+        },
+        "operation": "deleteFile",
+        "options": {
+          "deletePermanently": false
+        },
+        "resource": "file"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "a54443ef-eb6f-43be-b690-dffe43e2ca85",
+      "name": "Planilha Final",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        640
+      ],
+      "parameters": {
+        "jsCode": "// planilha da escola: a que já existia ou a que acabou de ser criada a partir do MODELO\nlet src;\ntry { src = $('Resolver Cópia').first().json; } catch (e) { src = $('Resolver Planilha').first().json; }\nreturn [{ json: { doc_id: src.doc_id, doc_nome: src.doc_nome, cie: src.cie, criada: !!src.criada } }];"
+      }
+    },
+    {
+      "id": "dcff62bb-dc05-4572-839b-6416f5f0b180",
+      "name": "Nome da Planilha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        880
+      ],
+      "parameters": {
+        "jsCode": "const OFICIAIS = {\"27054\":\"ADELINO BERTANI\",\"27066\":\"OSCAR ANTONIO DA COSTA\",\"27108\":\"BAPTISTA DOLCI\",\"27112\":\"CARLOS CELSO LENARDUZZI\",\"27133\":\"FRANCISCO MOLINA MOLINA ESCOLA ESTADUAL\",\"27145\":\"EUPHLY JALLES DOUTOR\",\"27169\":\"JOSE NOGUEIRA DE SOUZA\",\"27170\":\"OSVALDO RAMOS\",\"27182\":\"ZELIA DE LOURDES ZACCARELLI LOPES PROFESSORA\",\"27194\":\"JOSE RIBEIRO PREFEITO\",\"27212\":\"JOSE TEIXEIRA DO AMARAL\",\"27224\":\"ARTUR HORSTHUIS DOM\",\"27248\":\"AKIO SATORU PROFESSOR\",\"27259\":\"JOSE DOS SANTOS\",\"27261\":\"CARLOS DE ARNALDO SILVA PROFESSOR\",\"27285\":\"JUVENAL GIRALDELLI\",\"28289\":\"MARIA DAS DORES FERREIRA DA ROCHA PROFESSORA\",\"28290\":\"DOMINGOS DONATO RIVELLI\",\"28319\":\"JOSE JOAQUIM DOS SANTOS PROFESSOR\",\"28320\":\"MARIA PILAR ORTEGA GARCIA PROFESSORA\",\"28332\":\"ANTONIO MARIN CRUZ\",\"28344\":\"ORESTES FERREIRA DE TOLEDO\",\"28381\":\"RUBENS DE OLIVEIRA CAMARGO ESCOLA ESTADUAL\",\"28393\":\"ANTONIO BEZERRA DE ARAUJO PREFEITO\",\"28400\":\"ITAEL DE MATTOS PROFESSOR\",\"28435\":\"CORIPHEU DE AZEVEDO MARQUES\",\"30582\":\"ERNESTO SCHIMIDT CORONEL\",\"30624\":\"JOAO RODRIGUES FERNANDES\",\"30636\":\"MARIA PEREIRA DE BRITO BENETOLI PROFESSORA\",\"30752\":\"VANIR FERRERO MORAES PROFESSORA\"};\nconst est = $('Resolver Estado').first().json;\nconst cie = String(est.cie);\n// escolas sem nome oficial na lista: deriva do cadastro (sem acento, caixa alta, sem prefixo EE)\nconst limpar = (s) => String(s ?? '')\n  .replace(/[​-‍﻿]/g, '')\n  .normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .replace(/[“”\"]/g, '')\n  .replace(/^\\s*(EE|E\\.E\\.)\\s+(de\\s+)?/i, '')\n  .replace(/\\s+/g, ' ')\n  .trim()\n  .toUpperCase();\nconst nome = OFICIAIS[cie] ?? (limpar(est.escola) || 'ESCOLA');\nreturn [{ json: { cie: est.cie, nome_arquivo: cie + ' - ' + nome + ' - INVENTÁRIO' } }];"
+      }
+    },
+    {
+      "id": "d1610000-0000-4000-8000-0000000000aa",
+      "name": "Digitando",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        300
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify({ number: $('Webhook').first().json.body.data.key.remoteJid, presence: 'composing', delay: 12000 }) }}",
+        "method": "POST",
+        "options": {
+          "timeout": 1500
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=http://evolution-api:8080/chat/sendPresence/{{ encodeURIComponent($('Webhook').first().json.body.instance) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000001",
+      "name": "Preparar Foto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "// Decide se a foto vai para IMAGENS/DISPOSITIVOS e com que nome. Duplicadas (🔄), imagens corrompidas e fotos sem pasta de inventário não são salvas.\nconst tryGet = (f) => { try { return f(); } catch (e) { return null; } };\nlet emoji = tryGet(() => $('Enviar reaction').first().json.message.reactionMessage.text);\nif (!emoji) emoji = tryGet(() => $('Emoji Erro').first().json.emoji) || tryGet(() => $('Emoji Recusa').first().json.emoji) || tryGet(() => $('Emoji Final').first().json.emoji) || tryGet(() => $('Message reaction').first().json.emoji) || '?';\n\nif (emoji === '🔄') return [];\nconst pasta_id = tryGet(() => $('Resolver Pasta').first().json.pasta_id);\nif (!pasta_id) return [];\nconst b64 = tryGet(() => $('DADOS').first().json.base64);\nif (typeof b64 !== 'string' || b64.length < 100 || b64.length % 4 !== 0 || !/^[A-Za-z0-9+\\/]+={0,2}$/.test(b64)) return [];\n\nconst PREFIXOS = { '✅': '', '👀': 'REVISAR - ', '❌': 'ERRO-SERIAL - ', '📷': 'ERRO-ILEGIVEL - ', '⚠️': 'ERRO-SISTEMA - ' };\nconst prefixo = emoji in PREFIXOS ? PREFIXOS[emoji] : 'SEM-STATUS - ';\nconst cie = tryGet(() => $('Resolver Estado').first().json.cie) || 'SEM-CIE';\nconst sn = (tryGet(() => $('Validador').first().json.sn) || '').toString().replace(/[^A-Za-z0-9]/g, '') || 'SEM-SERIAL';\nconst idMsg = String(tryGet(() => $('Webhook').first().json.body.data.key.id) || 'x').replace(/[^A-Za-z0-9]/g, '').slice(-6);\nconst p = new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).split(' ');\nconst stamp = p[0].replace(/-/g, '') + '-' + p[1].replace(/:/g, '');\nconst nome = prefixo + cie + ' - ' + sn + ' - ' + stamp + ' - ' + idMsg + '.jpg';\n\nreturn [{ json: { nome, emoji, pasta_id }, binary: { data: { data: b64, mimeType: 'image/jpeg', fileName: nome } } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000011",
+      "name": "Buscar IMAGENS",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3488,
+        1200
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Preparar Foto').first().json.pasta_id }}"
+          },
+          "whatToSearch": "folders"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "*"
+          ]
+        },
+        "queryString": "IMAGENS",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000012",
+      "name": "Resolver IMAGENS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3712,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "const itens = $input.all().map(i => i.json);\nif (itens.some(j => j.error)) throw new Error('erro_drive_busca_IMAGENS');\nconst FOLDER = 'application/vnd.google-apps.folder';\nconst ach = itens.filter(j => j && j.id && j.name === 'IMAGENS' && j.mimeType === FOLDER && !j.trashed);\nach.sort((a, b) => String(a.createdTime ?? '').localeCompare(String(b.createdTime ?? '')) || String(a.id).localeCompare(String(b.id)));\nreturn [{ json: { existe: ach.length > 0, id: ach[0]?.id ?? null, parent: $('Preparar Foto').first().json.pasta_id } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000013",
+      "name": "IMAGENS existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3936,
+        1200
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.existe }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000014",
+      "name": "Criar IMAGENS",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4160,
+        1280
+      ],
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Resolver IMAGENS').first().json.parent }}"
+        },
+        "name": "IMAGENS",
+        "operation": "create",
+        "options": {},
+        "resource": "folder"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000015",
+      "name": "Reconferir IMAGENS",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4384,
+        1280
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Resolver IMAGENS').first().json.parent }}"
+          },
+          "whatToSearch": "folders"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "*"
+          ]
+        },
+        "queryString": "IMAGENS",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000016",
+      "name": "Escolher IMAGENS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4608,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "const itens = $input.all().map(i => i.json);\nconst FOLDER = 'application/vnd.google-apps.folder';\nlet id = null;\nif (itens[0] && itens[0].existe === true) id = itens[0].id;\nelse {\n  const ach = itens.filter(j => j && j.id && j.name === 'IMAGENS' && j.mimeType === FOLDER && !j.trashed);\n  ach.sort((a, b) => String(a.createdTime ?? '').localeCompare(String(b.createdTime ?? '')) || String(a.id).localeCompare(String(b.id)));\n  id = ach[0]?.id ?? null;\n  if (!id) { try { id = $('Criar IMAGENS').first().json.id; } catch (e) {} }\n}\nif (!id) throw new Error('pasta_IMAGENS_nao_resolvida');\nreturn [{ json: { id } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000021",
+      "name": "Buscar DISPOSITIVOS",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4832,
+        1200
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Escolher IMAGENS').first().json.id }}"
+          },
+          "whatToSearch": "folders"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "*"
+          ]
+        },
+        "queryString": "DISPOSITIVOS",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000022",
+      "name": "Resolver DISPOSITIVOS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5056,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "const itens = $input.all().map(i => i.json);\nif (itens.some(j => j.error)) throw new Error('erro_drive_busca_DISPOSITIVOS');\nconst FOLDER = 'application/vnd.google-apps.folder';\nconst ach = itens.filter(j => j && j.id && j.name === 'DISPOSITIVOS' && j.mimeType === FOLDER && !j.trashed);\nach.sort((a, b) => String(a.createdTime ?? '').localeCompare(String(b.createdTime ?? '')) || String(a.id).localeCompare(String(b.id)));\nreturn [{ json: { existe: ach.length > 0, id: ach[0]?.id ?? null, parent: $('Escolher IMAGENS').first().json.id } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000023",
+      "name": "DISPOSITIVOS existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        5280,
+        1200
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f1000001-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.existe }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000024",
+      "name": "Criar DISPOSITIVOS",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5504,
+        1280
+      ],
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Resolver DISPOSITIVOS').first().json.parent }}"
+        },
+        "name": "DISPOSITIVOS",
+        "operation": "create",
+        "options": {},
+        "resource": "folder"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000025",
+      "name": "Reconferir DISPOSITIVOS",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        5728,
+        1280
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "={{ $('Resolver DISPOSITIVOS').first().json.parent }}"
+          },
+          "whatToSearch": "folders"
+        },
+        "operation": "search",
+        "options": {
+          "fields": [
+            "*"
+          ]
+        },
+        "queryString": "DISPOSITIVOS",
+        "resource": "fileFolder",
+        "returnAll": true,
+        "searchMethod": "name"
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000026",
+      "name": "Escolher DISPOSITIVOS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5952,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "const itens = $input.all().map(i => i.json);\nconst FOLDER = 'application/vnd.google-apps.folder';\nlet id = null;\nif (itens[0] && itens[0].existe === true) id = itens[0].id;\nelse {\n  const ach = itens.filter(j => j && j.id && j.name === 'DISPOSITIVOS' && j.mimeType === FOLDER && !j.trashed);\n  ach.sort((a, b) => String(a.createdTime ?? '').localeCompare(String(b.createdTime ?? '')) || String(a.id).localeCompare(String(b.id)));\n  id = ach[0]?.id ?? null;\n  if (!id) { try { id = $('Criar DISPOSITIVOS').first().json.id; } catch (e) {} }\n}\nif (!id) throw new Error('pasta_DISPOSITIVOS_nao_resolvida');\nreturn [{ json: { id } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000027",
+      "name": "Anexar Foto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6176,
+        1200
+      ],
+      "parameters": {
+        "jsCode": "const p = $('Preparar Foto').first();\nreturn [{ json: { nome: p.json.nome, pasta: $('Escolher DISPOSITIVOS').first().json.id }, binary: { data: { ...p.binary.data, fileName: p.json.nome, mimeType: 'image/jpeg' } } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000028",
+      "name": "Salvar Foto",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        6400,
+        1200
+      ],
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.pasta }}"
+        },
+        "inputDataFieldName": "data",
+        "name": "={{ $json.nome }}",
+        "operation": "upload",
+        "options": {},
+        "resource": "file"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "wxDFQewWuW3oyiu8",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000031",
+      "name": "Aviso Estado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3264,
+        1500
+      ],
+      "parameters": {
+        "jsCode": "// Avisa no grupo quando a foto não pôde ser processada por falta de escola/inventário ativo (no máximo 1 aviso a cada 3 min por grupo).\nconst tryGet = (f) => { try { return f(); } catch (e) { return null; } };\nconst est = tryGet(() => $('Resolver Estado').first().json) || {};\nconst pasta = tryGet(() => $('Resolver Pasta').first().json) || {};\nconst motivo = est.emoji ? est.motivo : (pasta.emoji ? pasta.motivo : null);\nif (!motivo) return [];\n\nlet texto = null;\nif (motivo === 'sem_cie') texto = '🏫 *SEM ESCOLA ATIVA!*\\nEssa foto *não foi processada*.\\n\\nDefina a escola no grupo de configurações com `#1 <cie>` (vale até 23h59) e reenvie a foto.';\nelse if (motivo === 'cie_de_outro_dia') texto = '🏫 *ESCOLA ATIVA É DE OUTRO DIA!*\\nA última escola definida (CIE ' + (est.cie ?? '?') + ') não vale mais hoje. Essa foto *não foi processada*.\\n\\nDefina a escola de hoje no grupo de configurações com `#1 <cie>` e reenvie a foto.';\nelse if (motivo === 'sem_inventario') texto = '📂 *SEM INVENTÁRIO ATIVO!*\\nEssa foto *não foi processada*.\\n\\nDefina o inventário no grupo de configurações com `#2 <n>` e reenvie a foto.';\nelse if (motivo === 'pasta_inexistente') texto = '📂 *INVENTÁRIO ' + (est.inventario ?? '?') + ' NÃO EXISTE!*\\nEssa foto *não foi processada*.\\n\\nCrie com `#2 ' + (est.inventario ?? '<n>') + ' criar` no grupo de configurações e reenvie a foto.';\nif (!texto) return [];\n\nconst jid = $('Webhook').first().json.body.data.key.remoteJid;\nconst sd = $getWorkflowStaticData('global');\nsd.avisos = sd.avisos || {};\nconst agora = Date.now();\nconst chave = jid + '|' + motivo;\nif (sd.avisos[chave] && agora - sd.avisos[chave] < 180000) return [];\nsd.avisos[chave] = agora;\nreturn [{ json: { jid, texto } }];"
+      }
+    },
+    {
+      "id": "f0100000-0000-4000-8000-000000000032",
+      "name": "Enviar Aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3488,
+        1500
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonBody": "={{ JSON.stringify({ number: $json.jid, text: $json.texto }) }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "=http://evolution-api:8080/message/sendText/{{ encodeURIComponent($('Webhook').first().json.body.instance) }}"
+      },
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "fd68839c-1f7f-4019-b083-086136beec5a",
+      "name": "Base64 no Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2816,
+        800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c0f0a001-0000-4000-8000-000000000001",
+              "leftValue": "={{ !!$('Webhook').first().json.body?.data?.message?.base64 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f7a7a705-186b-4b5b-9432-bef79ae8beab",
+      "name": "Baixar Foto",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3040,
+        880
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/chat/getBase64FromMediaMessage/{{ encodeURIComponent($('Webhook').first().json.body.instance) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ message: { key: $('Webhook').first().json.body.data.key, message: $('Webhook').first().json.body.data.message }, convertToMp4: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "notes": "Usado quando o webhook do Evolution vem sem base64 (webhookBase64 desligado). Envia a mensagem completa: não depende do banco do Evolution.",
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "09584ca1-ea5c-4c4e-b75a-8697b82ff825",
+      "name": "Cota no Gemini?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1136,
+        640
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c0f0a002-0000-4000-8000-000000000001",
+              "leftValue": "={{ /too many requests|429|quota|rate.?limit|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|503|ETIMEDOUT|ECONNRESET|timeout/i.test(JSON.stringify($json)) && $runIndex < 4 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Erro de cota/indisponibilidade: espera e tenta de novo (até 4x). Outros erros: ⚠️."
+    },
+    {
+      "id": "8c93f443-b363-4eda-9d71-f76db9bce255",
+      "name": "Esperar Gemini",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        912,
+        680
+      ],
+      "parameters": {
+        "amount": "={{ 20 + Math.floor(Math.random() * 41) }}",
+        "unit": "seconds"
+      },
+      "webhookId": "e7b84300-ba41-48a8-9848-c22ba01d62b7"
+    },
+    {
+      "id": "0d6fb429-a87e-4df6-afcf-81f165ad111f",
+      "name": "Cota na Leitura?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2032,
+        480
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c0f0a003-0000-4000-8000-000000000001",
+              "leftValue": "={{ !!$json.error && /too many requests|429|quota|rate.?limit|RESOURCE_EXHAUSTED|UNAVAILABLE|503|ETIMEDOUT|ECONNRESET|timeout/i.test(JSON.stringify($json)) && $runIndex < 4 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Buscar Existencia devolve o erro na saída normal. Erro de cota: espera e tenta de novo (até 4x). Senão segue para Message reaction (que dá ⚠️ se houver erro)."
+    },
+    {
+      "id": "9de800f7-9929-43d5-a7fb-49f0ccb2ce6d",
+      "name": "Esperar Leitura",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1808,
+        560
+      ],
+      "parameters": {
+        "amount": "={{ 20 + Math.floor(Math.random() * 41) }}",
+        "unit": "seconds"
+      },
+      "webhookId": "57a64619-d851-4666-89f5-3e0aa8753783"
+    },
+    {
+      "id": "e5e741ad-a4ed-41c8-8e87-a4def0d3e6e5",
+      "name": "Cota na Gravação?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3040,
+        -96
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c0f0a004-0000-4000-8000-000000000001",
+              "leftValue": "={{ /too many requests|429|quota|rate.?limit|RESOURCE_EXHAUSTED|UNAVAILABLE|50[0234]|internal error|backend error|ETIMEDOUT|ECONNRESET|ECONNABORTED|aborted|timeout/i.test(JSON.stringify($json)) && $runIndex < 4 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Erro de cota/indisponibilidade ao gravar: espera e tenta de novo (até 4x). Outros erros: ⚠️."
+    },
+    {
+      "id": "c3d2cb6c-2e44-48b6-b764-6ffd27f7602a",
+      "name": "Esperar Gravação",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3264,
+        -96
+      ],
+      "parameters": {
+        "amount": "={{ 20 + Math.floor(Math.random() * 41) }}",
+        "unit": "seconds"
+      },
+      "webhookId": "bc27327f-2da3-4001-a0bb-f922fda16dd7"
+    },
+    {
+      "id": "56c00ec8-9892-4152-b109-2e2c96135980",
+      "name": "Reagir Recebido",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        352,
+        112
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://evolution-api:8080/message/sendReaction/{{ encodeURIComponent($('Webhook').first().json.body.instance) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  key: {\n    remoteJid: $('Webhook').first().json.body.data.key.remoteJid,\n    fromMe: false,\n    id: $('Webhook').first().json.body.data.key.id,\n    participant: $('Webhook').first().json.body.data.key.participant\n  },\n  reaction: '⏳'\n}) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "notes": "⏳ = recebida, em processamento. A reação final substitui. Fica acima de Digitando/Filtro de Base64 para executar antes (ordem v1).",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "vPpkHJMrNH2F463g",
+          "name": "Evolution API"
+        }
+      }
+    },
+    {
+      "id": "d84fd8e3-c6b6-4b39-8bce-c5b11a8c4674",
+      "name": "Montar Linha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        144
+      ],
+      "parameters": {
+        "jsCode": "// Grava a linha no TOPO da aba (linha 2, logo abaixo do cabeçalho).\n// \"Inserir linha vazia + preencher\" vai num único pedido (batchUpdate), que o Google aplica inteiro ou não aplica.\n// Duas fotos ao mesmo tempo não se sobrescrevem: a segunda empurra a primeira para baixo.\n// (O append antigo calculava a última linha e gravava numa posição fixa: gravações simultâneas se apagavam.)\nconst f = $('Formato Planilha').first().json;\n\n// id da aba \"Equipamentos de Hardware\": o mesmo no MODELO e em todas as cópias (conferido em 15/12/2026).\n// Se a aba for recriada, o Google responde 400 (\"No grid with id\") e a foto recebe ⚠️.\nconst ABA_ID = 993382640;\nconst LINHA = 1; // índice começa em 0: 1 = linha 2\n\n// cada valor entra como se fosse digitado. Tabulação e quebra de linha mudariam de coluna/linha.\n// No início do texto: \"=\", \"+\", \"-\", \"@\" virariam fórmula, e aspas fariam o Google juntar o resto\n// da linha numa célula só (testado). Nesses casos o valor ganha apóstrofo na frente (fica texto puro).\nconst celula = (v) => {\n  const s = String(v ?? '').replace(/[\\t\\r\\n]+/g, ' ').trim();\n  return /^[=+\\-@\"']/.test(s) ? \"'\" + s : s;\n};\n\nconst colunas = [\n  f.cie, f.ure, f.ambiente, f.categoria_do_equipamento, f.fabricante, f.modelo,\n  f.hostname, f.numero_de_serie, f.id_de_controle_interno_de_ue, f.status_do_equipamento,\n  f.avaliacao_do_tecnico, f.descricao, f.data_de_abertura_do_chamado, f.numero_do_chamado,\n  f.data_da_visita, f.tecnico_responsavel, f.status_da_visita, f.observacoes\n].map(celula);\n\n// S fica vazia; T e U são as fórmulas auxiliares das listas, iguais às das outras linhas.\n// Apontam para a linha 2; quando outra linha entra acima, o Google ajusta a referência sozinho.\nconst auxiliares = ['', '=IFERROR(VLOOKUP(D2;MAP_FAB;2;0);\"\")', '=IFERROR(VLOOKUP(D2&\"|\"&E2;MAP_MOD;2;0);\"\")'];\n\nreturn [{ json: { corpo: { requests: [\n  { insertDimension: { range: { sheetId: ABA_ID, dimension: 'ROWS', startIndex: LINHA, endIndex: LINHA + 1 }, inheritFromBefore: false } },\n  { pasteData: { coordinate: { sheetId: ABA_ID, rowIndex: LINHA, columnIndex: 0 }, data: colunas.concat(auxiliares).join('\\t'), delimiter: '\\t', type: 'PASTE_NORMAL' } }\n] } } }];"
+      }
+    },
+    {
+      "id": "3e13acae-503d-4fff-b58f-1bea27ae6214",
+      "name": "Inserir na Planilha",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2816,
+        -96
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Planilha Final').first().json.doc_id }}:batchUpdate",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "eS7leobUGsFweJmh",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Analisar imagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analisar imagem": {
+      "main": [
+        [
+          {
+            "node": "Validador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cota no Gemini?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validador": {
+      "main": [
+        [
+          {
+            "node": "Validar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar": {
+      "main": [
+        [
+          {
+            "node": "Formato Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Recusa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato Planilha": {
+      "main": [
+        [
+          {
+            "node": "Buscar Existencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message reaction": {
+      "main": [
+        [
+          {
+            "node": "Validar Existencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Existencia": {
+      "main": [
+        [
+          {
+            "node": "Montar Linha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Grupo": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Digitando",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filtro de Base64",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reagir Recebido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro de Base64": {
+      "main": [
+        [
+          {
+            "node": "Buscar Estado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DADOS": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emoji Recusa": {
+      "main": [
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emoji Final": {
+      "main": [
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emoji Erro": {
+      "main": [
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Buscar Grupo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Estado": {
+      "main": [
+        [
+          {
+            "node": "Resolver Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver Estado": {
+      "main": [
+        [
+          {
+            "node": "Estado OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estado OK?": {
+      "main": [
+        [
+          {
+            "node": "Buscar Pasta Inventário",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Pasta Inventário": {
+      "main": [
+        [
+          {
+            "node": "Resolver Pasta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver Pasta": {
+      "main": [
+        [
+          {
+            "node": "Pasta OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pasta OK?": {
+      "main": [
+        [
+          {
+            "node": "Buscar Planilha da Escola",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Planilha da Escola": {
+      "main": [
+        [
+          {
+            "node": "Resolver Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planilha OK?": {
+      "main": [
+        [
+          {
+            "node": "Planilha Final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver Planilha": {
+      "main": [
+        [
+          {
+            "node": "Precisa Criar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa Criar?": {
+      "main": [
+        [
+          {
+            "node": "Nome da Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Planilha OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar": {
+      "main": [
+        [
+          {
+            "node": "Conferir Cópias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir Cópias": {
+      "main": [
+        [
+          {
+            "node": "Resolver Cópia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver Cópia": {
+      "main": [
+        [
+          {
+            "node": "Apagar Duplicada?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar Duplicada?": {
+      "main": [
+        [
+          {
+            "node": "Apagar Duplicada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Planilha OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apagar Duplicada": {
+      "main": [
+        [
+          {
+            "node": "Planilha OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nome da Planilha": {
+      "main": [
+        [
+          {
+            "node": "Criar Planilha da Base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar Planilha da Base": {
+      "main": [
+        [
+          {
+            "node": "Aguardar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar reaction": {
+      "main": [
+        [
+          {
+            "node": "Preparar Foto",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aviso Estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Foto": {
+      "main": [
+        [
+          {
+            "node": "Buscar IMAGENS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar IMAGENS": {
+      "main": [
+        [
+          {
+            "node": "Resolver IMAGENS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver IMAGENS": {
+      "main": [
+        [
+          {
+            "node": "IMAGENS existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IMAGENS existe?": {
+      "main": [
+        [
+          {
+            "node": "Escolher IMAGENS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar IMAGENS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar IMAGENS": {
+      "main": [
+        [
+          {
+            "node": "Reconferir IMAGENS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconferir IMAGENS": {
+      "main": [
+        [
+          {
+            "node": "Escolher IMAGENS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher IMAGENS": {
+      "main": [
+        [
+          {
+            "node": "Buscar DISPOSITIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar DISPOSITIVOS": {
+      "main": [
+        [
+          {
+            "node": "Resolver DISPOSITIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver DISPOSITIVOS": {
+      "main": [
+        [
+          {
+            "node": "DISPOSITIVOS existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DISPOSITIVOS existe?": {
+      "main": [
+        [
+          {
+            "node": "Escolher DISPOSITIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar DISPOSITIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar DISPOSITIVOS": {
+      "main": [
+        [
+          {
+            "node": "Reconferir DISPOSITIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconferir DISPOSITIVOS": {
+      "main": [
+        [
+          {
+            "node": "Escolher DISPOSITIVOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher DISPOSITIVOS": {
+      "main": [
+        [
+          {
+            "node": "Anexar Foto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anexar Foto": {
+      "main": [
+        [
+          {
+            "node": "Salvar Foto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso Estado": {
+      "main": [
+        [
+          {
+            "node": "Enviar Aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planilha Final": {
+      "main": [
+        [
+          {
+            "node": "Base64 no Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Base64 no Webhook?": {
+      "main": [
+        [
+          {
+            "node": "DADOS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Baixar Foto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar Foto": {
+      "main": [
+        [
+          {
+            "node": "DADOS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cota no Gemini?": {
+      "main": [
+        [
+          {
+            "node": "Esperar Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar Gemini": {
+      "main": [
+        [
+          {
+            "node": "DADOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Existencia": {
+      "main": [
+        [
+          {
+            "node": "Cota na Leitura?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cota na Leitura?": {
+      "main": [
+        [
+          {
+            "node": "Esperar Leitura",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message reaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar Leitura": {
+      "main": [
+        [
+          {
+            "node": "Formato Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cota na Gravação?": {
+      "main": [
+        [
+          {
+            "node": "Esperar Gravação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Emoji Erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar Linha": {
+      "main": [
+        [
+          {
+            "node": "Inserir na Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inserir na Planilha": {
+      "main": [
+        [
+          {
+            "node": "Emoji Final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cota na Gravação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar Gravação": {
+      "main": [
+        [
+          {
+            "node": "Formato Planilha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": [],
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

@@ -7,9 +7,9 @@ tags: [google-drive, google-sheets, school, inventory]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-14
+updated_at: 2026-12-15
 source_ids: [CTX-SRC-20261214-handoff-iv]
-related: [CTX-FCT-20261214-inventory-workflow]
+related: [CTX-FCT-20261214-inventory-workflow, CTX-EXP-20261215-concurrent-write-methods]
 ---
 
 # Drive e Sheets
@@ -24,4 +24,10 @@ related: [CTX-FCT-20261214-inventory-workflow]
 | Fotos | `INVENTÁRIO N / IMAGENS / DISPOSITIVOS` |
 
 - Criação de planilha para escola nova: testada.
+
+## Aba "Equipamentos de Hardware" (conferido em 15/12/2026)
+- `sheetId` **993382640** no modelo e nas 5 planilhas de escola existentes (27248, 27212, 27285, 906104, 49700). Cópias do modelo mantêm o id. O Inventário depende dele desde `f11752a1`.
+- Colunas A–R de dados; S vazia; T e U com fórmulas auxiliares em toda linha preenchida: `=IFERROR(VLOOKUP(D<n>;MAP_FAB;2;0);"")` e `=IFERROR(VLOOKUP(D<n>&"|"&E<n>;MAP_MOD;2;0);"")` (intervalos nomeados `MAP_FAB`/`MAP_MOD`; separador `;`).
+- Datas são datas de verdade (número 46371 = 15/12/2026); a exportação CSV mostra "12/15/2026".
+- A API não reconhece a "tabela" das planilhas de escola: `values.append` grava na linha 2 com a formatação do cabeçalho (`CTX-EXP-20261215-concurrent-write-methods`).
 - Arquivos criados pela credencial do n8n não podem ser apagados pelo conector do Drive; apagar só pela interface web do usuário (lixeira), e só com instrução.

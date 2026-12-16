@@ -9,7 +9,7 @@ confidence: high
 created_at: 2026-12-14
 updated_at: 2026-12-15
 source_ids: [CTX-SRC-20261214-handoff-iv]
-related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261214-manual-photo-queue]
+related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261214-manual-photo-queue, CTX-EXP-20261215-concurrent-write-methods]
 valid_from: 2026-12-14
 ---
 
@@ -27,9 +27,12 @@ Resultados com fotos reais da versão atual: `CTX-FCT-20261215-production-result
 - Rascunho `2fca7eb0` (nova tentativa em 429): regressão OK — "AAAA" → 📷 (exec. 759) e sem base64 falso → ⚠️ (exec. 761).
 - Rascunho `daee5a4d`: ⏳ enviado primeiro (executionIndex 3) e substituído por 📷 12 s depois (exec. 763). Publicada `daee5a4d`: idem em produção (exec. 765).
 
+- Gravação `f11752a1` (15/12, cópia exata dos nós num workflow de teste, planilhas TESTE): 22 simultâneas → 22 linhas, sem duplicadas, linhas antigas intactas; escola nova (cópia do modelo) → linha 2 com data e T/U certas; duplicado → 🔄; tempo esgotado forçado com o Google gravando mesmo assim → reconferiu e ✅ sem duplicar; texto com `=`, aspas, apóstrofo, tabulação → texto nas colunas certas (aspas no início falhavam antes da correção).
+
 ## NÃO testado
-- **Nova tentativa do Sheets** (leitura e gravação): não disparou em produção até 15/12. A do Gemini está comprovada (4 fotos).
-- Lote real com mais de 10 fotos na `daee5a4d`.
+- **Inventário `f11752a1` inteiro com foto real** (Gemini → planilha da escola). Só o trecho da gravação foi testado.
+- Lote real conferido na planilha depois de `f11752a1`.
+- **Nova tentativa da leitura** (`Cota na Leitura?`) em produção. A da gravação foi testada só em cópia.
 - **Download real** de uma foto pelo `getBase64FromMediaMessage` com a mensagem vinda do webhook (se `mediaKey` sobrevive ao JSON).
 - ✅ / 👀 / ❌ salvando foto com imagem real (mesmo caminho de código do 📷).
 - Texto do aviso "sem escola ativa" (🏫) ponta a ponta.
