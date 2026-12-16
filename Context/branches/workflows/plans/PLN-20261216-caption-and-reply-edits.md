@@ -24,6 +24,8 @@ revisit_at: null
 1. **Legenda na foto:** o técnico escreve na legenda da foto um padrão de emoji + texto para informar campos que hoje vêm da tarja ou ficam vazios: situação do equipamento (STATUS), avaliação técnica, descrição, observações etc.
 2. **Responder a uma foto já enviada:** o técnico responde (função "responder" do WhatsApp) à foto com o mesmo padrão, e o sistema altera a linha daquela foto na planilha.
 
+Esclarecimento do usuário (16/12): **não é edição da foto nem da legenda depois de enviada** (mensagem editada no WhatsApp não entra). É texto enviado junto: (1) a legenda que vai com a foto no envio; (2) uma mensagem nova enviada como resposta à foto.
+
 ## Por quê
 Hoje STATUS/AVALIAÇÃO vêm só da cor da tarja (sem tarja → Disponível/Bom) e não há como corrigir pelo WhatsApp: o técnico precisa abrir a planilha.
 
