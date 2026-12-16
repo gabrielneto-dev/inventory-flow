@@ -25,6 +25,10 @@ related: [CTX-FCT-20261214-inventory-workflow, CTX-EXP-20261215-concurrent-write
 
 - Criação de planilha para escola nova: testada.
 
+## Pastas de inventário (15/12/2026)
+- `INVENTÁRIO 2` `1gL1YZK3GpoWmWXiawrT2FXrjJ0qvEXdk` (desde 14/12): planilhas 27248, 27212, 27285, 906104, 49700.
+- `INVENTÁRIO 1` `1MFSmEpXo41b7Kfl14XvOii7ABBdgBMbX` (criada 15/12 ~21:17 BRT, antes do teste da `f11752a1`): planilha 49700 `1ilg5vn0sESCIqYb-QIcn_m8R3dF8j2dEZMSGMxyXp8c`, criada pelo workflow. A 49700 tem uma planilha em cada inventário.
+
 ## Aba "Equipamentos de Hardware" (conferido em 15/12/2026)
 - `sheetId` **993382640** no modelo e nas 5 planilhas de escola existentes (27248, 27212, 27285, 906104, 49700). Cópias do modelo mantêm o id. O Inventário depende dele desde `f11752a1`.
 - Colunas A–R de dados; S vazia; T e U com fórmulas auxiliares em toda linha preenchida: `=IFERROR(VLOOKUP(D<n>;MAP_FAB;2;0);"")` e `=IFERROR(VLOOKUP(D<n>&"|"&E<n>;MAP_MOD;2;0);"")` (intervalos nomeados `MAP_FAB`/`MAP_MOD`; separador `;`).

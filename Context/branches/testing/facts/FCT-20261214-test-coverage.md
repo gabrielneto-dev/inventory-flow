@@ -29,9 +29,10 @@ Resultados com fotos reais da versão atual: `CTX-FCT-20261215-production-result
 
 - Gravação `f11752a1` (15/12, cópia exata dos nós num workflow de teste, planilhas TESTE): 22 simultâneas → 22 linhas, sem duplicadas, linhas antigas intactas; escola nova (cópia do modelo) → linha 2 com data e T/U certas; duplicado → 🔄; tempo esgotado forçado com o Google gravando mesmo assim → reconferiu e ✅ sem duplicar; texto com `=`, aspas, apóstrofo, tabulação → texto nas colunas certas (aspas no início falhavam antes da correção).
 
+- **`f11752a1` em produção com foto real** (15/12 ~21:18 BRT, grupo Samsung Go, escola 49700, inventário 1): exec. 1498 criou a planilha da escola na pasta nova `INVENTÁRIO 1` e gravou na linha 2 (data e T/U certas, sem nova tentativa) → ✅. Exec. 1500 (mesma foto de novo) → 🔄 sem gravar.
+
 ## NÃO testado
-- **Inventário `f11752a1` inteiro com foto real** (Gemini → planilha da escola). Só o trecho da gravação foi testado.
-- Lote real conferido na planilha depois de `f11752a1`.
+- Lote real (várias fotos ao mesmo tempo) conferido na planilha depois de `f11752a1`.
 - **Nova tentativa da leitura** (`Cota na Leitura?`) em produção. A da gravação foi testada só em cópia.
 - **Download real** de uma foto pelo `getBase64FromMediaMessage` com a mensagem vinda do webhook (se `mediaKey` sobrevive ao JSON).
 - ✅ / 👀 / ❌ salvando foto com imagem real (mesmo caminho de código do 📷).

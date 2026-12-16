@@ -1,8 +1,8 @@
 # Project State
 
 Last updated: 2026-12-15
-Latest checkpoint: `checkpoints/CP-20261215-2100-top-insert-and-crash-cause.md`
-Estado do n8n conferido em: 15/12/2026 ~21:00 BRT
+Latest checkpoint: `checkpoints/CP-20261215-2135-first-real-photo-f11752a1.md`
+Estado do n8n conferido em: 15/12/2026 ~21:35 BRT
 
 ## Current objective
 Processar lotes grandes de fotos (~22) sem perder linha e sem derrubar o servidor.
@@ -11,10 +11,11 @@ Processar lotes grandes de fotos (~22) sem perder linha e sem derrubar o servido
 - Fluxo foto → ⏳ → Gemini → validação → planilha → reação final → foto no Drive, em paralelo, sem fila.
 - Produção: IV - Inventário **`f11752a1-8f5b-45c2-9715-235bfe9abe54`** (publicada 15/12 ~20:55 BRT): linha nova no **topo** via `batchUpdate`, nova tentativa que reconfere o serial, mais ⏳ / nova tentativa em cota / foto com ou sem base64. Rascunho = publicada.
 - Gravação comprovada em cópias: 22 simultâneas → 22 linhas, nada sobrescrito (`CTX-EXP-20261215-concurrent-write-methods`).
-- Escola mais recente (15/12): 49700. Muda com frequência: conferir no n8n.
+- **Confirmada com foto real** (15/12 ~21:18): ✅ com linha no topo (exec. 1498, criou a planilha da escola) e 🔄 no reenvio (exec. 1500).
+- Escola ativa (15/12 noite): 49700, **inventário 1** (pasta `INVENTÁRIO 1` criada às 21:17; a 49700 também tem planilha no inventário 2). Muda com frequência: conferir no n8n.
 
 ## Not proven
-- `f11752a1` com foto real (nenhuma até 21:00 de 15/12) e lote real conferido **na planilha**.
+- Lote real (várias fotos ao mesmo tempo) conferido **na planilha** na `f11752a1`. Tamanho máximo antes de o heap estourar: não medido.
 - Nova tentativa da leitura do Sheets em produção.
 - Download de foto real sem base64 (o Evolution ainda manda base64).
 
@@ -29,7 +30,7 @@ Nenhum.
 
 ## Active decisions
 - Linhas novas no topo (`CTX-DEC-20261215-insert-at-top`).
-- Uma foto por vez até conferir um lote real na `f11752a1` (`CTX-DEC-20261214-interim-batch-limit`).
+- Lotes crescentes 5 → 10 → 20–22, conferindo a planilha a cada um; parar se aparecer ⏳ parado ou ⚠️ em sequência (`CTX-DEC-20261214-interim-batch-limit`).
 - Fila manual removida, não reativar (`CTX-DEC-20261214-no-manual-queue`).
 - Estado de escola/inventário global (`CTX-DEC-20261214-global-config-state`).
 - Rotação da apikey adiada (`CTX-DEC-20261214-defer-apikey-rotation`).
@@ -45,6 +46,5 @@ Nenhum.
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
 
 ## Next likely steps
-1. Conferir as primeiras execuções reais da `f11752a1` e a planilha da escola.
-2. Lote real de ~10 fotos conferido na planilha; se ok, liberar lotes.
-3. Webhook sem base64 e/ou mais heap para aguentar lote de 22.
+1. Conferir os lotes reais crescentes (5 → 10 → 20–22) nas execuções e na planilha.
+2. Webhook sem base64 e/ou mais heap para aguentar lote de 22.
