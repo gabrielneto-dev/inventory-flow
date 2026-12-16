@@ -14,3 +14,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Base de inventários (dados de escolas, seriais): nunca enviar ao GitHub
+inventário completo/

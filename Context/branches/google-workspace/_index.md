@@ -6,7 +6,7 @@ branch: google-workspace
 tags: [google-drive, google-sheets, gemini]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-16
 ---
 
 # Branch: google-workspace
@@ -22,6 +22,7 @@ Drive (pastas, fotos, modelo), Sheets (planilhas por escola, cotas) e Gemini (ex
 | CTX-FCT-20261214-drive-sheets-structure | Ids de pastas/planilhas, padrão de nomes, `sheetId` e fórmulas T/U |
 | CTX-FCT-20261214-sheets-read-quota | 60 leituras/min por usuário |
 | CTX-FCT-20261214-gemini-extraction | Uso do Gemini e 429 |
+| CTX-PLN-20261216-stable-google-auth | Plano: autenticação do Google sem reconectar à mão (candidato) |
 
 ## Restrições
 - Não apagar arquivos; o conector do Drive não apaga o que o n8n criou.

@@ -43,6 +43,7 @@ Path: `branches/google-workspace/` · Status: active · Tags: google-drive, goog
 - Ids de pastas/planilhas, padrão de nomes, `sheetId` da aba, fórmulas T/U → `CTX-FCT-20261214-drive-sheets-structure`
 - Como gravar no Sheets sem perder linha → `CTX-EXP-20261215-concurrent-write-methods`
 - Cota do Sheets → `CTX-FCT-20261214-sheets-read-quota`
+- Credencial do Google que cai e precisa reconectar (plano, depois dos grupos novos) → `CTX-PLN-20261216-stable-google-auth`
 
 ### whatsapp
 Path: `branches/whatsapp/` · Status: active · Tags: evolution-api, groups, presence
