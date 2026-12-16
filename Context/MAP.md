@@ -37,6 +37,9 @@ Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
 - Emojis → `CTX-FCT-20261214-reaction-emojis`
 - Reverter versão do workflow (só pelas cópias em `backups/n8n/`) → `CTX-RSK-20261215-no-workflow-rollback`
 - Comandos `#1`/`#2` → `CTX-FCT-20261214-config-workflows`
+- Grupos Tablet's / Notebook's / Educatron's: regras de serial e etiqueta, TV/CPU, ❓ com link → `CTX-FCT-20261216-serial-identification-groups`
+- Por que só regras com > 10 casos e o Gemini só lê → `CTX-DEC-20261216-serial-rule-criteria`
+- Medir regras de novo na base: `scripts/serial-rules/`
 
 ### google-workspace
 Path: `branches/google-workspace/` · Status: active · Tags: google-drive, google-sheets, gemini

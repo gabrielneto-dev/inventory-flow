@@ -6,7 +6,7 @@ branch: workflows
 tags: [n8n, workflow]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-16
 ---
 
 # Branch: workflows
@@ -15,7 +15,7 @@ updated_at: 2026-12-15
 Workflows do n8n que formam o IV, Data Tables, comandos e código de reações.
 
 ## Estado atual
-Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. Inventário publicado `f11752a1` (15/12 noite: gravação no topo via `batchUpdate`, nova tentativa que reconfere o serial; mantém ⏳, nova tentativa em erro de cota, foto sem base64). Anterior `daee5a4d` só em `backups/n8n/`.
+Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. Inventário publicado **`9e92091f`** (16/12): 6 grupos antigos iguais + 3 grupos novos (Tablet's, Notebook's, Educatron's) que identificam o modelo pelo serial/etiqueta/TV-CPU. Config Grupos `0f9583bd`. Os 5 workflows com rascunho = publicada (conferido 16/12 ~03:05 UTC). Versões anteriores só em `backups/n8n/`.
 
 ## Conceitos centrais
 - Webhook único no Roteador; sub-workflows chamados com `waitForSubWorkflow:false`.
@@ -32,9 +32,12 @@ Fluxo estável em produção: Roteador → Inventário em paralelo, sem fila. In
 | CTX-FCT-20261214-reaction-emojis | Tabela de emojis |
 | CTX-NTE-20261214-unused-photo-queue-table | Tabela da fila sem uso |
 | CTX-RSK-20261215-no-workflow-rollback | n8n apaga versões antigas |
+| CTX-FCT-20261216-serial-identification-groups | Grupos novos: regras de serial/etiqueta, Educatron, ❓ com link |
+| CTX-DEC-20261216-serial-rule-criteria | Critérios das regras (≥75%, >10 casos, Gemini só lê) |
 
 ## Decisões ativas
 - CTX-DEC-20261214-global-config-state (global)
+- CTX-DEC-20261216-serial-rule-criteria
 
 ## Perguntas abertas
 - CTX-QUE-20261214-wait-for-subworkflow-impact (throughput)
