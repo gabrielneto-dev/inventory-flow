@@ -36,6 +36,7 @@ Hoje STATUS/AVALIAÇÃO vêm só da cor da tarja (sem tarja → Disponível/Bom)
 
 ## Decisões em aberto (do usuário)
 - Tabela de emojis: qual emoji para cada campo e valor (ex.: um emoji por combinação STATUS/AVALIAÇÃO, como as cores da tarja: verde = Disponível/Bom, amarelo = Disponível/Desgaste natural, preto = Disponível/Mau uso, vermelho = Inservível/Mau uso, rosa = Inservível/Desgaste natural).
+- Sugestão dada em 16/12 (não decidida): 🟢 Disponível/Bom · 🟡 Disponível/Desgaste natural · ⚫ Disponível/Mau uso · 🔴 Inservível/Mau uso · 🩷 Inservível/Desgaste natural.
 - Quais campos entram: STATUS, AVALIAÇÃO, DESCRIÇÃO, OBSERVAÇÕES, AMBIENTE, HOSTNAME, ID interno, chamado, modelo (para corrigir ❓)?
 - Prioridade quando legenda e tarja discordam (proposta: legenda vence).
 - Foto duplicada (🔄) com legenda: altera a linha existente ou ignora?
