@@ -27,3 +27,6 @@ d. Se execuções enfileiradas seguram o payload base64 na memória (risco de re
 
 ## How to resolve
 Testar num ambiente controlado ou com lote pequeno no grupo Samsung Go, com autorização do usuário para reiniciar o n8n.
+
+## 19/12
+Perdeu a importância: a fila própria (`CTX-DEC-20261219-own-photo-queue`) limita a concorrência sem mexer nisso. Continua aberta só se um dia for preciso o `queue mode`.

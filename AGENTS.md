@@ -14,7 +14,7 @@ Esta pasta guarda as instruções dos agentes e a memória do projeto (`Context/
 - Não reiniciar o servidor nem alterar variáveis de ambiente sem autorização explícita. Reiniciar o n8n mata execuções em andamento: avisar antes.
 - Execuções manuais no n8n usam o **rascunho** dos sub-workflows; produção usa a **versão publicada**. Depois de editar, publicar e registrar o id da versão. Não contar com o histórico do n8n para reverter: ele apaga versões antigas (`CTX-RSK-20261215-no-workflow-rollback`). Cópias ficam em `backups/n8n/`; guardar uma nova a cada publicação.
 - Testar sem poluir dados reais: seguir o procedimento em `Context/branches/testing/_index.md`.
-- Não reativar a fila manual de fotos (ver `Context/branches/throughput/_index.md`).
+- Fotos passam pela fila própria (`ure - log fotos` + IV - Fila de Fotos, `CTX-DEC-20261219-own-photo-queue`). Não criar outra fila nem voltar a chamar o Inventário direto do Roteador sem decisão nova do usuário.
 - O projeto é usado em mais de uma máquina pelo GitHub (`gabrielneto-dev/inventory-flow`): `git pull` antes de começar; ao salvar o contexto, commit e push. O repositório é **público** por decisão do usuário (`CTX-DEC-20261215-public-repository`): antes de cada envio, procurar segredos no commit; nunca enviar senha, token, apikey, telefone ou foto, nem descrever falhas de segurança novas.
 - Payloads de webhook do Evolution contêm a apikey. Nunca copiar payload bruto para `Context/`, chat ou arquivos.
 

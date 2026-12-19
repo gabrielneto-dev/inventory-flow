@@ -28,7 +28,7 @@ related: [CTX-FCT-20261214-test-coverage, CTX-FCT-20261214-whatsapp-groups]
 Sem `apikey` no payload de teste (o payload real traz; nunca copiar).
 
 ## IDs de mensagem já usados
-`TESTE-CLAUDE-0301` a `0316`, `0401` a `0416`, `0501` a `0511`. Próximo: `0512`.
+`TESTE-CLAUDE-0301` a `0316`, `0401` a `0416`, `0501` a `0511`, `0512` a `0531` (fila, 19/12). Próximo: `0532`.
 
 Para testar gravação/link/fórmulas sem o Roteador: workflow temporário (Schedule + Code + HTTP com a credencial Drive `wxDFQewWuW3oyiu8`) apontando só para a planilha TESTE; arquivar no fim (feito em 16/12 com o `nA5LrfFDB4B2IVmY`, arquivado).
 - Conferir teste de gravação **na planilha**, não só pela reação: ✅ não garante a linha.

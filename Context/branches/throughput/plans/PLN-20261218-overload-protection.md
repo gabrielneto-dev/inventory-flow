@@ -4,10 +4,10 @@ type: plan
 title: Proteção contra sobrecarga (fotos em sequência) e Sheets por API
 branch: throughput
 tags: [throughput, queue, rate-limit, google-sheets, gemini, crash, security]
-status: candidate
+status: in-progress
 confidence: medium
 created_at: 2026-12-18
-updated_at: 2026-12-18
+updated_at: 2026-12-19
 source_ids: []
 related: [CTX-PLN-20261214-throughput-roadmap, CTX-PLN-20261214-webhook-without-base64, CTX-PLN-20261215-n8n-memory-headroom, CTX-EXP-20261214-manual-photo-queue, CTX-DEC-20261214-no-manual-queue, CTX-RES-20261214-n8n-concurrency-limit, CTX-PLN-20261216-stable-google-auth, CTX-PLN-20261216-caption-and-reply-edits]
 depends_on: []
@@ -69,3 +69,9 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 - Fazer a fase 0 antes (recomendado).
 - Aceitar uma fila do tipo da fase 2 (revoga `CTX-DEC-20261214-no-manual-queue`) e o valor de N.
 - Autorizar reinício para heap/queue mode.
+
+## Andamento (19/12)
+- Item 1: Sheets e Drive do Inventário por HTTP, publicado (`CTX-FCT-20261219-google-nodes-as-http`). Cofigs/Config ainda com nós do Google.
+- Fase 2: aprovada pelo usuário (N = 3, a cada 10 s, 3 tentativas, mesma tabela) e **em produção** (`CTX-DEC-20261219-own-photo-queue`, `CTX-FCT-20261219-own-queue-live`).
+- Fase 0 (medir) não feita; fase 1.1 (webhook sem base64) é a próxima: depende do usuário.
+- Ainda não feito da fase 2: cota devolvendo a foto à fila, Roteador acordar o processador, gravação em lote por planilha.

@@ -12,3 +12,6 @@ Mudanças estruturais da memória do projeto (não é log de conversa).
 - Primeiro "salvar contexto" completo: checkpoint `CTX-CP-20261215-0946-batch-retry-and-hourglass`.
 - Plano do webhook sem base64 movido de `future/` para `branches/throughput/plans/`.
 - Novas subpastas `risks/` e `questions/` na branch workflows.
+
+## 2026-12-19
+- Decisão `CTX-DEC-20261214-no-manual-queue` substituída por `CTX-DEC-20261219-own-photo-queue`; regra correspondente do `AGENTS.md` atualizada.

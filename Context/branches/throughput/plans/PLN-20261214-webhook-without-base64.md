@@ -7,7 +7,7 @@ tags: [evolution-api, queue, crash, rate-limit]
 status: in-progress
 confidence: medium
 created_at: 2026-12-14
-updated_at: 2026-12-16
+updated_at: 2026-12-19
 related: [CTX-RES-20261214-evolution-media-download, CTX-ASM-20261214-crash-memory-pressure, CTX-PLN-20261214-throughput-roadmap, CTX-RES-20261214-n8n-concurrency-limit]
 revisit_at: ao escolher o desenho de serialização
 ---
@@ -39,3 +39,9 @@ Status (14/12 ~07:53 BRT): passo 1 feito e **publicado** com aprovação do usu�
 - Carga no Evolution (mesmo servidor do n8n): o trabalho por foto é o mesmo (baixar do WhatsApp, decifrar, gerar base64), só muda o momento. Pelo código da 2.3.7, com o flag ligado o Evolution faz isso para **toda** mídia recebida pela instância, de qualquer conversa; desligado, só para as fotos que o n8n pedir. Inferência: igual ou mais leve. Não medido.
 - Medir antes/depois (usuário, via SSH): `docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}"` parado, durante algumas fotos e depois de desligar o flag.
 - Passos para o usuário: Evolution Manager → instância "Número Teste" → Webhook → desligar só "Webhook Base64" (sem mexer em URL e eventos) → mandar 1 foto no IV - Chromebook Samsung Go → conferir a execução (`Baixar Foto`). Se der ⚠️ ou o Evolution pesar, religar o flag. Avisar que vale para todos os grupos ao mesmo tempo.
+
+## 19/12: fila própria no ar
+- Com a fila (`CTX-FCT-20261219-own-queue-live`), o Inventário já baixa toda foto da fila por `Baixar Foto` (download testado com foto real, tamanho igual ao `fileLength`).
+- O base64 que o Evolution ainda manda só passa pelo Roteador, que o descarta. Desligar o flag agora tira esse peso do webhook sem mudar nenhum workflow.
+- Atenção: no desvio de erro do Roteador (fila falhou) a foto vai direto e também é baixada, então funciona com o flag desligado.
+- Passo seguinte: usuário desliga "Webhook Base64" e mede `docker stats` antes/depois.

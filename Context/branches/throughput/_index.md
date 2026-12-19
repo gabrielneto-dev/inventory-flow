@@ -6,7 +6,7 @@ branch: throughput
 tags: [rate-limit, queue, concurrency]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-19
 ---
 
 # Branch: throughput
@@ -15,8 +15,8 @@ updated_at: 2026-12-15
 Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. **É o problema principal em aberto.**
 
 ## Estado atual
-- Fluxo paralelo, sem fila, com ⏳ e nova tentativa em erro de cota. Desde `f11752a1` (15/12 noite) a gravação não perde linhas em lote (comprovado em cópias; falta lote real conferido na planilha).
-- Fila manual tentada e removida após queda do servidor (heap do Node esgotado).
+- **Desde 19/12: fila própria em produção.** O Roteador grava em `ure - log fotos` e reage ⏳; o IV - Fila de Fotos pega até 3 a cada 10 s (`CTX-FCT-20261219-own-queue-live`). Falta foto real pela fila até a planilha e lote real.
+- Fila manual de 14/12 (segurava a foto na memória) tentada e removida após queda do servidor; a fila nova não segura a foto.
 - Fotos de 13–14/12: eram teste, nada a reenviar.
 
 ## Registros
@@ -33,11 +33,14 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 | CTX-RES-20261214-evolution-media-download | Baixar foto pelo Evolution (sem base64 no webhook) |
 | CTX-PLN-20261214-webhook-without-base64 | Migração para webhook sem base64 (em andamento) |
 | CTX-RSK-20261214-batch-photo-loss | Risco de perda de fotos |
+| CTX-DEC-20261219-own-photo-queue | Fila própria (3 por vez, 10 s, 3 tentativas) — substitui no-manual-queue |
+| CTX-FCT-20261219-own-queue-live | Fila em produção: versões, status, testes, não testado |
+| CTX-PLN-20261218-overload-protection | Plano de proteção contra sobrecarga (em andamento) |
 
 ## Decisões ativas
 - CTX-DEC-20261214-interim-batch-limit — uma foto por vez até conferir um lote real na `f11752a1`
 - CTX-DEC-20261215-insert-at-top — gravar no topo
-- CTX-DEC-20261214-no-manual-queue — não reativar fila manual
+- CTX-DEC-20261219-own-photo-queue — fila própria (substituiu `CTX-DEC-20261214-no-manual-queue`)
 
 ## Perguntas abertas
 - CTX-QUE-20261214-wait-for-subworkflow-impact

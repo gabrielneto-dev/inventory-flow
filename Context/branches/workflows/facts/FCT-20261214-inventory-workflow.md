@@ -7,7 +7,7 @@ tags: [n8n, workflow, serial-number, gemini, google-sheets, google-drive, reacti
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-16
+updated_at: 2026-12-19
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-FCT-20261215-production-results-daee5a4d, CTX-RSK-20261215-no-workflow-rollback, CTX-FCT-20261214-reaction-emojis, CTX-FCT-20261214-drive-sheets-structure, CTX-EXP-20261214-manual-photo-queue, CTX-EXP-20261215-concurrent-write-methods, CTX-DEC-20261215-insert-at-top]
 valid_from: 2026-12-14
@@ -17,7 +17,8 @@ revisit_at: null
 # IV - Inventário
 
 - Id `ZPSEPiNXGXbLJ2FJ`, 65 nós.
-- Versão publicada (produção): **`9e92091f-d0f4-4f5a-a7c7-641fb328cb8c`** (16/12/2026 ~02:50 UTC): grupos novos com identificação por serial/etiqueta/TV-CPU, ❓ sem modelo e com link da foto → `CTX-FCT-20261216-serial-identification-groups`. Rascunho = publicada. Cadeia: `f11752a1` → `b8451772` → `d1b00bd3` → `9e92091f` (cópias em `backups/n8n/`).
+- Versão publicada (produção) desde 19/12: **`fcc56b32-679f-4760-a85b-45169e2fd824`** (aceita a entrada `fila` do IV - Fila de Fotos: `CTX-FCT-20261219-own-queue-live`) ← `1f8b204d` (Sheets/Drive por HTTP: `CTX-FCT-20261219-google-nodes-as-http`; `Buscar Existencia` virou Code após `Ler Seriais`). Cópias em `backups/n8n/*_2026-12-19.json`.
+- Antes (16/12): **`9e92091f-d0f4-4f5a-a7c7-641fb328cb8c`** (16/12/2026 ~02:50 UTC): grupos novos com identificação por serial/etiqueta/TV-CPU, ❓ sem modelo e com link da foto → `CTX-FCT-20261216-serial-identification-groups`. Rascunho = publicada. Cadeia: `f11752a1` → `b8451772` → `d1b00bd3` → `9e92091f` (cópias em `backups/n8n/`).
 - Antes dos grupos novos: `f11752a1-8f5b-45c2-9715-235bfe9abe54` (15/12 ~20:55 BRT, gravação no topo via `batchUpdate`). Anterior a ela: `daee5a4d-476f-4d46-9343-9b9f08c783ea` (14/12 ~08:03 BRT, 63 nós). Cópias: `backups/n8n/IV-Inventario_f11752a1_2026-12-15.json` e `backups/n8n/IV-Inventario_daee5a4d_2026-12-14.json` (o n8n apaga versões antigas: `CTX-RSK-20261215-no-workflow-rollback`).
 
 ## Etapas

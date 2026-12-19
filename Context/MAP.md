@@ -15,7 +15,8 @@ Roteador: pergunta → branch → `_index.md` → registro. Não é documentaç�
 ### throughput — problema principal em aberto
 Path: `branches/throughput/` · Status: active · Tags: rate-limit, queue, concurrency
 - Por que lotes grandes dão ⚠️ → `CTX-FCT-20261214-batch-429-analysis`
-- Fila manual (falhou, não repetir) → `CTX-EXP-20261214-manual-photo-queue`
+- Fila própria em produção (19/12) → `CTX-DEC-20261219-own-photo-queue`, `CTX-FCT-20261219-own-queue-live`
+- Fila manual de 14/12 (falhou, segurava a foto) → `CTX-EXP-20261214-manual-photo-queue`
 - Fila nativa do n8n / limite de concorrência → `CTX-RES-20261214-n8n-concurrency-limit`
 - ✅ sem linha na planilha → `CTX-FCT-20261215-sheets-append-race` (corrigido em `f11752a1`; métodos testados: `CTX-EXP-20261215-concurrent-write-methods`)
 - Por que a linha nova entra no topo → `CTX-DEC-20261215-insert-at-top`
