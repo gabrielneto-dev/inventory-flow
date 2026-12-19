@@ -7,7 +7,7 @@ tags: [testing, n8n, execution]
 status: active
 confidence: verified
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-19
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-FCT-20261214-test-coverage, CTX-FCT-20261214-whatsapp-groups]
 ---
@@ -15,7 +15,7 @@ related: [CTX-FCT-20261214-test-coverage, CTX-FCT-20261214-whatsapp-groups]
 # Teste sem poluir
 
 - Base64 `"AAAA"` gera 📷 sem salvar arquivo no Drive.
-- Mandar para o grupo **Samsung Go** (`120363433587189128@g.us`), que tem só usuário e bot.
+- Mandar para o grupo **Samsung Go** (`120363433587189128@g.us`). **Desde 18/12 ele tem dois técnicos**: as respostas do bot (🏫, avisos) aparecem para eles.
 - Executar o **IV - Roteador** com `executionMode:manual` e `triggerNodeName:"Webhook"`.
 - Execuções manuais usam o **rascunho** dos sub-workflows; produção usa a **versão publicada**.
 
@@ -44,3 +44,18 @@ Usado em 15/12 para a gravação: criar um workflow temporário com **cópia exa
 
 ## Inspeção de execuções
 Nunca `includeData` em Webhook, Convert to File, DADOS. Usar `nodeNames` + `truncateData:1` em nós pequenos.
+
+## Teste com foto real (19/12, autorizado pelo usuário)
+- **Onde gravar:** usar escola do **inventário 1**, que o usuário não usa. Comandos no Configs: `#2 1` e `#1 <cie>`.
+- **Restaurar ao fim:** `#2 2` e `#1 <cie anterior>`. O CIE restaurado fica válido até 23h59 do dia, porque não dá para voltar ao estado "vencido".
+- **Fotos:** pasta local `samsung-chomebook-4/`, que fica fora do git.
+- **Envio:** WhatsApp Web do usuário pelo Claude in Chrome, no grupo do modelo das fotos (Samsung 4).
+- **Anexar sem abrir o seletor de arquivos:**
+  1. Trocar `HTMLInputElement.prototype.click` por uma versão que só marca o input de arquivo, sem abrir o seletor.
+  2. Clicar em Anexar → "Fotos e vídeos".
+  3. Usar `file_upload` no input `image/*,video/...` com `multiple`.
+  4. Restaurar o `click` original no fim.
+- **Conferir:**
+  - `ure - log fotos`: filtrar `status = feito`, porque linhas em andamento trazem `mensagem` com chaves de mídia;
+  - a planilha exportada em CSV pelo conector do Drive: contar serial distinto e apagar o arquivo baixado.
+- Resultado: `CTX-EXP-20261219-real-batches-via-queue`.

@@ -5,7 +5,7 @@ Latest checkpoint: `checkpoints/CP-20261219-1915-own-queue-live.md`
 Estado do n8n conferido em: 19/12/2026 ~16:10 BRT (19:10 UTC)
 
 ## Current objective
-Fila própria de fotos em produção desde 19/12 (`CTX-FCT-20261219-own-queue-live`): confirmar com a primeira foto real até a planilha e depois desligar o base64 do webhook. Em aberto: lote real pela fila.
+Fila própria em produção e validada com fotos reais (19/12: lotes 5/10/22, 36 ✅ = 36 linhas, webhook já sem base64). Próximo: etapa 5 (rodadas mais rápidas, cota devolve à fila, gravação em lote) e acompanhar a primeira semana real.
 
 ## Working
 - Fluxo foto → Roteador grava na fila + ⏳ → IV - Fila de Fotos (a cada 10 s, até 3 por vez) → Inventário baixa a foto → Gemini → validação → planilha → reação final → foto no Drive.
@@ -18,15 +18,15 @@ Fila própria de fotos em produção desde 19/12 (`CTX-FCT-20261219-own-queue-li
 - Escola ativa (16/12): 49700, **inventário 1** (planilha `1PmvXfpZ…`, recriada em 16/12 depois que a anterior foi para a lixeira). Muda com frequência: conferir no n8n.
 
 ## Not proven
-- **Foto real pela fila até a planilha e o Drive** (fotos de 19/12 pararam em 🏫: CIE de outro dia); Sheets/Drive por HTTP com foto real em produção.
-- Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote real.
+- Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 22; memória do n8n **durante** um lote.
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real (várias fotos ao mesmo tempo) conferido **na planilha** na `f11752a1`. Tamanho máximo antes de o heap estourar: não medido.
 - Nova tentativa da leitura do Sheets em produção.
-- Webhook com o flag base64 desligado (download pela fila já testado com foto real).
 
 ## Broken / limited
-- Heap do n8n no padrão (~550 MB). Com a fila, só 3 fotos ficam na memória por vez; o webhook ainda chega com base64 até o flag ser desligado.
+- Heap do n8n no padrão (sem `NODE_OPTIONS`). RSS em repouso ~590 MB, pico ~790 MB desde ~14/12 (19/12). Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
+- Lote de 22 leva ~2,5 min: uma rodada a cada ~20 s (3 fotos).
+- Samsung Go não é mais grupo só de teste: dois técnicos estão nele (e no Samsung 4).
 - Resultado da foto chega até ~10 s mais tarde (intervalo do processador).
 - Nó Data Table com erro não usa a saída de erro (`CTX-FCT-20261219-datatable-node-error-passthrough`): sempre conferir a resposta.
 - A data da linha nova copia a formatação da linha de baixo; se alguém formatar a linha 2 como texto, a data sai como texto.
@@ -40,7 +40,6 @@ Nenhum.
 
 ## Active decisions
 - Linhas novas no topo (`CTX-DEC-20261215-insert-at-top`).
-- Lotes crescentes 5 → 10 → 20–22, conferindo a planilha a cada um; parar se aparecer ⏳ parado ou ⚠️ em sequência (`CTX-DEC-20261214-interim-batch-limit`).
 - Fila própria: 3 por vez, a cada 10 s, 3 tentativas, mesma tabela (`CTX-DEC-20261219-own-photo-queue`, substitui `CTX-DEC-20261214-no-manual-queue`).
 - Estado de escola/inventário global (`CTX-DEC-20261214-global-config-state`).
 - Rotação da apikey adiada (`CTX-DEC-20261214-defer-apikey-rotation`).
@@ -53,7 +52,8 @@ Nenhum.
 ## Pending user actions
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
-- Desligar "Webhook Base64" no Evolution e medir `docker stats` antes/depois → `CTX-PLN-20261214-webhook-without-base64` (próximo passo da fila; nenhum workflow precisa mudar)
+- Opcional: `docker stats` com sudo no servidor durante um lote (o agente não tem a senha).
+- Mandar para a lixeira, se quiser, a planilha de teste "27285 - JUVENAL GIRALDELLI - INVENTÁRIO" (inventário 1) e as 36 fotos de teste na pasta IMAGENS dela.
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Decidir folga de memória do n8n (exige reiniciar) → `CTX-PLN-20261215-n8n-memory-headroom`
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
@@ -61,9 +61,9 @@ Nenhum.
 - Ideia para depois: legenda com padrão de emoji para STATUS/AVALIAÇÃO/etc. e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits` (usuário define a tabela de emojis e os campos)
 
 ## Next likely steps
-00. Primeira foto real com o CIE do dia pela fila: conferir reação, linha e foto no Drive. Depois: webhook sem base64; etapa 5 (cota devolve à fila, Roteador acorda o processador, gravação em lote); nós do Google no Cofigs/Config (perguntar). Próximo id de teste: `TESTE-CLAUDE-0532`.
+00. Feito em 19/12: fotos reais pela fila e webhook sem base64. Próximo: etapa 5 (cota devolve à fila, Roteador acorda o processador, gravação em lote); nós do Google no Cofigs/Config (perguntar). Próximo id de teste: `TESTE-CLAUDE-0532`.
 0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos; depois, autenticação estável do Google.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0b. Pendência registrada (16/12): legenda da foto e resposta à foto com padrão de emoji para preencher/alterar a linha (não é edição da foto) → `CTX-PLN-20261216-caption-and-reply-edits`; antes, o usuário define emojis e campos.
-1. **Adiado pelo usuário em 15/12 (~21:40): sem lotes por enquanto.** Quando ele mandar, conferir os lotes crescentes (5 → 10 → 20–22) nas execuções e na planilha.
-2. Webhook sem base64 e/ou mais heap para aguentar lote de 22.
+1. Lotes 5/10/22 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
+2. Mais heap só se a memória durante lotes maiores pedir (`CTX-PLN-20261215-n8n-memory-headroom`).

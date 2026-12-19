@@ -4,7 +4,7 @@ type: plan
 title: Webhook do Evolution sem base64, baixando a foto só na hora de processar
 branch: throughput
 tags: [evolution-api, queue, crash, rate-limit]
-status: in-progress
+status: completed
 confidence: medium
 created_at: 2026-12-14
 updated_at: 2026-12-19
@@ -45,3 +45,6 @@ Status (14/12 ~07:53 BRT): passo 1 feito e **publicado** com aprovação do usu�
 - O base64 que o Evolution ainda manda só passa pelo Roteador, que o descarta. Desligar o flag agora tira esse peso do webhook sem mudar nenhum workflow.
 - Atenção: no desvio de erro do Roteador (fila falhou) a foto vai direto e também é baixada, então funciona com o flag desligado.
 - Passo seguinte: usuário desliga "Webhook Base64" e mede `docker stats` antes/depois.
+
+## Concluído (19/12)
+Flag desligado pelo agente no Manager com autorização do usuário. Fotos reais sem base64: 1 + 5 + 10 + 22 sem erro (`CTX-EXP-20261219-real-batches-via-queue`). Não medido antes/depois; memória depois em `CTX-EXP-20261219-real-batches-via-queue`.

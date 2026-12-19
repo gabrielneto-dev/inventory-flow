@@ -15,7 +15,7 @@ updated_at: 2026-12-19
 Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. **É o problema principal em aberto.**
 
 ## Estado atual
-- **Desde 19/12: fila própria em produção.** O Roteador grava em `ure - log fotos` e reage ⏳; o IV - Fila de Fotos pega até 3 a cada 10 s (`CTX-FCT-20261219-own-queue-live`). Falta foto real pela fila até a planilha e lote real.
+- **Desde 19/12: fila própria em produção.** O Roteador grava em `ure - log fotos` e reage ⏳; o IV - Fila de Fotos pega até 3 a cada 10 s (`CTX-FCT-20261219-own-queue-live`). Testado com fotos reais e lote de 22 sem perda (`CTX-EXP-20261219-real-batches-via-queue`); webhook sem base64 desde 19/12.
 - Fila manual de 14/12 (segurava a foto na memória) tentada e removida após queda do servidor; a fila nova não segura a foto.
 - Fotos de 13–14/12: eram teste, nada a reenviar.
 
@@ -36,9 +36,9 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 | CTX-DEC-20261219-own-photo-queue | Fila própria (3 por vez, 10 s, 3 tentativas) — substitui no-manual-queue |
 | CTX-FCT-20261219-own-queue-live | Fila em produção: versões, status, testes, não testado |
 | CTX-PLN-20261218-overload-protection | Plano de proteção contra sobrecarga (em andamento) |
+| CTX-EXP-20261219-real-batches-via-queue | Fotos reais pela fila: 1+1+5+10+22, 36 ✅ = 36 linhas; memória do n8n |
 
 ## Decisões ativas
-- CTX-DEC-20261214-interim-batch-limit — uma foto por vez até conferir um lote real na `f11752a1`
 - CTX-DEC-20261215-insert-at-top — gravar no topo
 - CTX-DEC-20261219-own-photo-queue — fila própria (substituiu `CTX-DEC-20261214-no-manual-queue`)
 

@@ -4,10 +4,10 @@ type: decision
 title: Provisório — enviar no máximo ~8 fotos por vez
 branch: throughput
 tags: [rate-limit, inventory]
-status: active
+status: completed
 confidence: medium
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-19
 decided_by: orientação do agente ao usuário (aceite do usuário não registrado)
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-FCT-20261214-batch-429-analysis, CTX-PLN-20261214-throughput-roadmap]
@@ -36,3 +36,6 @@ Gravação simultânea corrigida em `f11752a1` (testada em cópias com 22 simult
 
 ## Consequences
 Atrito para o técnico. Deve ser substituída quando o roteiro de throughput for concluído.
+
+## 19/12: concluída
+Lotes crescentes feitos pela fila (5 → 10 → 22) e conferidos na planilha: `CTX-EXP-20261219-real-batches-via-queue`. A fila limita a 3 por vez; não há mais limite manual de envio.

@@ -65,13 +65,15 @@ valid_from: 2026-12-19
 - Caminho direto continua igual.
 - Primeira rodada em produção: 2 fotos em ~6 s.
 
+## Testado com fotos reais (19/12)
+- 39 fotos no Samsung 4, inventário 1, com e sem base64, lotes de 5/10/22: 36 ✅ = 36 linhas, sem perda nem duplicata (`CTX-EXP-20261219-real-batches-via-queue`).
+
 ## Não testado
-- Foto real pela fila até a planilha e o Drive (precisa do CIE do dia).
 - Duas rodadas do processador pegando a mesma foto no mesmo instante. As que rodaram tinham 1,1 s de diferença. A proteção depende do UPDATE com filtro de status ser atômico (hipótese).
 - Desvio de erro das consultas de grupo, estado e "já existe" (forçado só na gravação).
 - Foto que espera muito na fila (o link do WhatsApp pode expirar).
-- 3 Inventários simultâneos com quota/Gemini reais.
+- Lote acima de 22; fotos de grupos/escolas diferentes ao mesmo tempo; carga do servidor (`docker stats`).
 
 ## Pendências da fila (etapas 4–5 do plano)
-- Usuário desliga "Webhook Base64" no Evolution e mede com `docker stats` (`CTX-PLN-20261214-webhook-without-base64`).
+- Webhook Base64 desligado em 19/12. Memória do n8n em repouso ~590 MB, pico ~790 MB (`CTX-EXP-20261219-real-batches-via-queue`); medir durante um lote fica para depois.
 - Depois: erro de cota devolve a foto à fila com espera, em vez do Wait; Roteador "acorda" o processador para zerar o atraso; gravação em lote por planilha.
