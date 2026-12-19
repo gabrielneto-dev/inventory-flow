@@ -15,3 +15,5 @@ Mudanças estruturais da memória do projeto (não é log de conversa).
 
 ## 2026-12-19
 - Decisão `CTX-DEC-20261214-no-manual-queue` substituída por `CTX-DEC-20261219-own-photo-queue`; regra correspondente do `AGENTS.md` atualizada.
+- Novo experimento `CTX-EXP-20261219-real-batches-via-queue`; plano do webhook sem base64 e decisão de lote manual concluídos.
+- Checkpoint de passagem `CTX-CP-20261219-2045-real-batches-and-handoff`: o projeto continua em outra conta do Claude, no mesmo computador.

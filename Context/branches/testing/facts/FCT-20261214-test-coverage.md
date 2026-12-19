@@ -7,7 +7,7 @@ tags: [testing]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-19
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261214-manual-photo-queue, CTX-EXP-20261215-concurrent-write-methods]
 valid_from: 2026-12-14
@@ -40,3 +40,14 @@ Resultados com fotos reais da versão atual: `CTX-FCT-20261215-production-result
 - "Digitando" visível no WhatsApp (usuário relatou que não aparece).
 - Lote real grande sob limite de concorrência nativo.
 - Trigger do IV - Config Grupos disparando na edição da aba "Grupos".
+
+## 19/12: fila própria com fotos reais
+- **Testado:** lotes de 1/5/10/22/40 fotos reais pelo caminho completo (fila → download → Gemini → Sheets e Drive por HTTP → reação), com o webhook sem base64.
+- **Resultado:** todo ✅ virou linha, ❌ e 🔄 corretos, e as cópias duplicadas da planilha foram para a lixeira sozinhas (`CTX-EXP-20261219-real-batches-via-queue`).
+- **Não testado:**
+  - duas rodadas pegando a mesma foto;
+  - desvio de erro das consultas do Roteador;
+  - cota estourada pela fila;
+  - lote acima de 40;
+  - escolas diferentes ao mesmo tempo;
+  - grupos novos (Tablet's, Notebook's, Educatron's) pela fila.

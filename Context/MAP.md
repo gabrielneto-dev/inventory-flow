@@ -21,7 +21,8 @@ Path: `branches/throughput/` · Status: active · Tags: rate-limit, queue, concu
 - ✅ sem linha na planilha → `CTX-FCT-20261215-sheets-append-race` (corrigido em `f11752a1`; métodos testados: `CTX-EXP-20261215-concurrent-write-methods`)
 - Por que a linha nova entra no topo → `CTX-DEC-20261215-insert-at-top`
 - Resultado real da versão anterior (`daee5a4d`) → `CTX-FCT-20261215-production-results-daee5a4d`
-- Webhook sem base64 (em andamento) → `CTX-PLN-20261214-webhook-without-base64`
+- Webhook sem base64 (concluído em 19/12) → `CTX-PLN-20261214-webhook-without-base64`
+- Fotos reais pela fila: lotes até 40, memória durante o lote, planilha duplicada → `CTX-EXP-20261219-real-batches-via-queue`
 - O que fazer a seguir → `CTX-PLN-20261214-throughput-roadmap`
 - Proteção contra sobrecarga + Sheets por API (fases 0–3, 18/12) → `CTX-PLN-20261218-overload-protection`
 
@@ -30,7 +31,8 @@ Path: `branches/infrastructure/` · Status: active · Tags: server, docker, cras
 - Queda do n8n 14/12 → `CTX-FCT-20261214-n8n-crash-20261214`
 - Comandos de diagnóstico (usuário roda via SSH) → `CTX-PLN-20261214-diagnose-crash`
 - Hospedagem (docker compose, memória) → `CTX-FCT-20261214-n8n-hosting`
-- Dar mais memória ao n8n (nada feito) → `CTX-PLN-20261215-n8n-memory-headroom`
+- Dar mais memória ao n8n (não precisa por enquanto; medições de 19/12) → `CTX-PLN-20261215-n8n-memory-headroom`
+- Acesso: `ssh my-server` funciona no computador do usuário, sem Docker (sudo pede senha) → `CLAUDE.md`
 
 ### workflows
 Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
@@ -58,7 +60,7 @@ Path: `branches/whatsapp/` · Status: active · Tags: evolution-api, groups, pre
 
 ### testing
 Path: `branches/testing/` · Status: active · Tags: testing
-- Como testar sem poluir (payload "AAAA", grupo Samsung Go, trecho com planilhas TESTE) → `CTX-FCT-20261214-safe-test-procedure`
+- Como testar sem poluir (payload "AAAA", trecho com planilhas TESTE, **foto real no inventário 1 pelo WhatsApp Web**) → `CTX-FCT-20261214-safe-test-procedure`
 - O que foi / não foi testado → `CTX-FCT-20261214-test-coverage`
 
 ## Global (`global/`)
@@ -67,6 +69,6 @@ Path: `branches/testing/` · Status: active · Tags: testing
 - Perguntas: troca de escola às 23:41 (`CTX-QUE-20261214-config-changed-2341`)
 
 ## Outros
-- Checkpoints: `checkpoints/` (mais recente em `STATE.md`)
+- Checkpoints: `checkpoints/` (mais recente em `STATE.md`). **Passagem para outra conta (19/12):** `CTX-CP-20261219-2045-real-batches-and-handoff`
 - Evidências: `sources/`
 - Catálogo (busca por id/tag/status): `_meta/catalog.jsonl`

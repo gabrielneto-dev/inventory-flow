@@ -1,11 +1,13 @@
 # Project State
 
 Last updated: 2026-12-19
-Latest checkpoint: `checkpoints/CP-20261219-1915-own-queue-live.md`
-Estado do n8n conferido em: 19/12/2026 ~16:10 BRT (19:10 UTC)
+Latest checkpoint: `checkpoints/CP-20261219-2045-real-batches-and-handoff.md`
+Estado do n8n conferido em: 19/12/2026 ~17:30 BRT (20:30 UTC)
+
+> **Passagem (19/12):** o usuário vai continuar em **outra conta do Claude, no mesmo computador**. Ler primeiro o checkpoint acima, seção "Passagem para outra conta": conectores necessários, o que não vem pelo git e o estado atual.
 
 ## Current objective
-Fila própria em produção e validada com fotos reais (19/12: lotes 5/10/22, 36 ✅ = 36 linhas, webhook já sem base64). Próximo: etapa 5 (rodadas mais rápidas, cota devolve à fila, gravação em lote) e acompanhar a primeira semana real.
+Fila própria em produção e validada com fotos reais (19/12: lotes 5/10/22/40, todo ✅ virou linha, webhook já sem base64, pico de memória 749,5 MiB / 1 GiB). Próximo: etapa 5 (rodadas mais rápidas, cota devolve à fila, gravação em lote) e acompanhar a primeira semana real.
 
 ## Working
 - Fluxo foto → Roteador grava na fila + ⏳ → IV - Fila de Fotos (a cada 10 s, até 3 por vez) → Inventário baixa a foto → Gemini → validação → planilha → reação final → foto no Drive.
@@ -15,16 +17,16 @@ Fila própria em produção e validada com fotos reais (19/12: lotes 5/10/22, 36
 - Linha nova no **topo** via `batchUpdate`, nova tentativa que reconfere o serial, ⏳, nova tentativa em cota, foto com ou sem base64 (desde `f11752a1`).
 - Gravação comprovada em cópias: 22 simultâneas → 22 linhas, nada sobrescrito (`CTX-EXP-20261215-concurrent-write-methods`).
 - **Confirmada com foto real** (15/12 ~21:18): ✅ com linha no topo (exec. 1498, criou a planilha da escola) e 🔄 no reenvio (exec. 1500).
-- Escola ativa (16/12): 49700, **inventário 1** (planilha `1PmvXfpZ…`, recriada em 16/12 depois que a anterior foi para a lixeira). Muda com frequência: conferir no n8n.
+- Escola ativa (19/12 20:29 UTC): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**; o CIE vale até 23h59 do dia. Muda com frequência: conferir em `ure - config`. O inventário 1 é livre para testes reais (autorização do usuário, 19/12).
 
 ## Not proven
 - Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
-- Lote real (várias fotos ao mesmo tempo) conferido **na planilha** na `f11752a1`. Tamanho máximo antes de o heap estourar: não medido.
+- Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
 
 ## Broken / limited
-- Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga ~350 MiB. Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
+- Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga: ~300 MiB parado, ~275 MiB no pico de lote. Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
 - Vazão ~9 fotos/min (rodada de 3 a cada ~20 s): 22 fotos em ~2,5 min, 40 em ~5 min.
 - Samsung Go não é mais grupo só de teste: dois técnicos estão nele (e no Samsung 4).
 - Resultado da foto chega até ~10 s mais tarde (intervalo do processador).
@@ -64,5 +66,5 @@ Nenhum.
 0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos; depois, autenticação estável do Google.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0b. Pendência registrada (16/12): legenda da foto e resposta à foto com padrão de emoji para preencher/alterar a linha (não é edição da foto) → `CTX-PLN-20261216-caption-and-reply-edits`; antes, o usuário define emojis e campos.
-1. Lotes 5/10/22 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
-2. Mais heap só se a memória durante lotes maiores pedir (`CTX-PLN-20261215-n8n-memory-headroom`).
+1. Lotes 5/10/22/40 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
+2. Mais heap só se o uso parado passar de ~800 MiB (`CTX-PLN-20261215-n8n-memory-headroom`).
