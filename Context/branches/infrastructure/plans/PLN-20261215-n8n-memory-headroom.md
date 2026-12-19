@@ -31,3 +31,7 @@ Regra: não reiniciar nem mudar variáveis sem autorização explícita, e avisa
   - Medir **durante** um lote.
   - Subir o limite (1,5–2 GiB) só se o repouso subir ou um lote chegar perto de 1 GiB.
   - Continua exigindo reinício e autorização.
+
+## 19/12 (noite): medido durante um lote de 40
+- Pico de 749,5 MiB de 1 GiB; a fila mantém o lote em ~+70 MiB acima do repouso.
+- **Não há motivo para subir o limite agora.** Reabrir este plano só se o repouso passar de ~800 MiB ou se aparecer queda.

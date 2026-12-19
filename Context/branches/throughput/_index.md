@@ -36,7 +36,7 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 | CTX-DEC-20261219-own-photo-queue | Fila própria (3 por vez, 10 s, 3 tentativas) — substitui no-manual-queue |
 | CTX-FCT-20261219-own-queue-live | Fila em produção: versões, status, testes, não testado |
 | CTX-PLN-20261218-overload-protection | Plano de proteção contra sobrecarga (em andamento) |
-| CTX-EXP-20261219-real-batches-via-queue | Fotos reais pela fila: 1+1+5+10+22, 36 ✅ = 36 linhas; memória do n8n |
+| CTX-EXP-20261219-real-batches-via-queue | Fotos reais pela fila: 1+1+5+10+22+40, sem perda; pico do n8n 749,5 MiB / 1 GiB; proteção contra cópia duplicada da planilha comprovada |
 
 ## Decisões ativas
 - CTX-DEC-20261215-insert-at-top — gravar no topo

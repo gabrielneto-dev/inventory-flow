@@ -41,3 +41,8 @@ Rodado pelo usuário no servidor (`sudo` pede senha; o agente não tem).
 - **n8n parado:** 652 MiB em 15/12 → 676 MiB em 19/12, processo no ar desde ~14/12. Cresceu pouco em 4 dias, então vazamento grande é improvável (inferência).
 - **Pico do processo n8n:** ~790 MB (`VmHWM`), lido por `/proc` via `ssh my-server`, sem sudo.
 - **Folga parado:** ~350 MiB até o limite de 1 GiB. Passar do limite faz o Docker matar o container.
+
+## Durante um lote (19/12, 40 fotos pela fila)
+- Medido com `docker stats` em loop: o n8n ficou entre 690 e 750 MiB, com **pico de 749,5 MiB de 1 GiB**.
+- Em repouso, a mesma noite oscilou entre 673 e 705 MiB.
+- Detalhes: `CTX-EXP-20261219-real-batches-via-queue`.

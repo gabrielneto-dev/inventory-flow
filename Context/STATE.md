@@ -18,14 +18,14 @@ Fila própria em produção e validada com fotos reais (19/12: lotes 5/10/22, 36
 - Escola ativa (16/12): 49700, **inventário 1** (planilha `1PmvXfpZ…`, recriada em 16/12 depois que a anterior foi para a lixeira). Muda com frequência: conferir no n8n.
 
 ## Not proven
-- Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 22; memória do n8n **durante** um lote.
+- Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real (várias fotos ao mesmo tempo) conferido **na planilha** na `f11752a1`. Tamanho máximo antes de o heap estourar: não medido.
 - Nova tentativa da leitura do Sheets em produção.
 
 ## Broken / limited
-- Container do n8n limitado a 1 GiB e com 676 MiB em uso parado (19/12; era 652 MiB em 15/12). Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga ~350 MiB. Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
-- Lote de 22 leva ~2,5 min: uma rodada a cada ~20 s (3 fotos).
+- Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga ~350 MiB. Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
+- Vazão ~9 fotos/min (rodada de 3 a cada ~20 s): 22 fotos em ~2,5 min, 40 em ~5 min.
 - Samsung Go não é mais grupo só de teste: dois técnicos estão nele (e no Samsung 4).
 - Resultado da foto chega até ~10 s mais tarde (intervalo do processador).
 - Nó Data Table com erro não usa a saída de erro (`CTX-FCT-20261219-datatable-node-error-passthrough`): sempre conferir a resposta.
@@ -52,8 +52,8 @@ Nenhum.
 ## Pending user actions
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
-- Repetir no servidor daqui a alguns dias e durante um lote (o agente não tem a senha do sudo): `sudo docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}"`. Decidir a folga de memória (`CTX-PLN-20261215-n8n-memory-headroom`) só se o repouso crescer ou um lote chegar perto de 1 GiB.
-- Mandar para a lixeira, se quiser, a planilha de teste "27285 - JUVENAL GIRALDELLI - INVENTÁRIO" (inventário 1) e as 36 fotos de teste na pasta IMAGENS dela.
+- Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
+- Mandar para a lixeira, se quiser, a planilha de teste "27285 - JUVENAL GIRALDELLI - INVENTÁRIO" do inventário 1 (a nova, de 19/12 20:24) e as fotos de teste da pasta IMAGENS.
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
 - Depois dos 3 grupos novos: autenticação do Google sem reconexão manual → `CTX-PLN-20261216-stable-google-auth`
