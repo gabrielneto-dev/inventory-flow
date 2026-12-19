@@ -22,6 +22,7 @@ Path: `branches/throughput/` · Status: active · Tags: rate-limit, queue, concu
 - Resultado real da versão anterior (`daee5a4d`) → `CTX-FCT-20261215-production-results-daee5a4d`
 - Webhook sem base64 (em andamento) → `CTX-PLN-20261214-webhook-without-base64`
 - O que fazer a seguir → `CTX-PLN-20261214-throughput-roadmap`
+- Proteção contra sobrecarga + Sheets por API (fases 0–3, 18/12) → `CTX-PLN-20261218-overload-protection`
 
 ### infrastructure
 Path: `branches/infrastructure/` · Status: active · Tags: server, docker, crash

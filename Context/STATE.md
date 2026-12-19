@@ -56,6 +56,7 @@ Nenhum.
 
 ## Next likely steps
 0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos; depois, autenticação estável do Google.
+0a. Plano de proteção contra sobrecarga e Sheets por API (18/12, candidato) → `CTX-PLN-20261218-overload-protection`; começar pela fase 0 (medir).
 0b. Pendência registrada (16/12): legenda da foto e resposta à foto com padrão de emoji para preencher/alterar a linha (não é edição da foto) → `CTX-PLN-20261216-caption-and-reply-edits`; antes, o usuário define emojis e campos.
 1. **Adiado pelo usuário em 15/12 (~21:40): sem lotes por enquanto.** Quando ele mandar, conferir os lotes crescentes (5 → 10 → 20–22) nas execuções e na planilha.
 2. Webhook sem base64 e/ou mais heap para aguentar lote de 22.

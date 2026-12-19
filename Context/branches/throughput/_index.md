@@ -46,3 +46,6 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 - infrastructure: queda do servidor e diagnóstico.
 - google-workspace: cota do Sheets.
 - workflows: Roteador/Inventário.
+
+## 18/12
+- `CTX-PLN-20261218-overload-protection`: plano em fases (medir → menos peso por foto → fila que não segura a foto → exposição). Candidato, aguarda decisões do usuário.
