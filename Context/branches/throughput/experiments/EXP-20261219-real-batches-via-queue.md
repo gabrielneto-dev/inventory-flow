@@ -46,6 +46,7 @@ related: [CTX-FCT-20261219-own-queue-live, CTX-DEC-20261219-own-photo-queue, CTX
   - Sem `NODE_OPTIONS` no processo: heap no padrão.
   - Evolution ~245 MB.
   - Máquina com 3,8 GB de RAM (2,3 GB disponíveis), 4 CPUs, carga 0,05, swap sem uso.
+  - `docker stats` (usuário, ~17:15 BRT): n8n 676 MiB / 1 GiB, runners 105 MiB / 512 MiB, Evolution 325 MiB / 1 GiB, CPU < 1% em tudo (`CTX-FCT-20261214-n8n-hosting`).
 - **Não medido:** "antes × depois" do base64 (já estava desligado quando houve acesso), memória **durante** um lote, lote acima de 22, várias escolas ao mesmo tempo.
 
 ## Melhoria possível (não feita)

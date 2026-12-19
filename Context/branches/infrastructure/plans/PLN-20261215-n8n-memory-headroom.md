@@ -7,7 +7,7 @@ tags: [server, docker, crash, concurrency]
 status: planned
 confidence: medium
 created_at: 2026-12-15
-updated_at: 2026-12-15
+updated_at: 2026-12-19
 related: [CTX-FCT-20261214-n8n-crash-20261214, CTX-FCT-20261214-n8n-hosting, CTX-PLN-20261214-webhook-without-base64, CTX-RES-20261214-n8n-concurrency-limit, CTX-RSK-20261214-restart-kills-executions]
 ---
 
@@ -22,3 +22,12 @@ A queda de 14/12 foi heap do Node esgotado (~550 MB). Nada abaixo foi feito; tod
 | Limite de concorrência nativo (`N8N_CONCURRENCY_PRODUCTION_LIMIT`) | Limita execuções simultâneas | Também reinicia; o limite não vale para sub-workflows (`CTX-RES-20261214-n8n-concurrency-limit`) |
 
 Regra: não reiniciar nem mudar variáveis sem autorização explícita, e avisar antes.
+
+## 19/12: situação depois da fila e do webhook sem base64
+- Feito: webhook sem base64 e fila própria (no máximo 3 fotos em andamento: `CTX-DEC-20261219-own-photo-queue`).
+- O n8n parado usa 676 MiB de 1 GiB (`CTX-FCT-20261214-n8n-hosting`). Lote de 22 pela fila sem erro (`CTX-EXP-20261219-real-batches-via-queue`).
+- Recomendação do agente: **não mexer agora**.
+  - Repetir `docker stats` daqui a alguns dias para ver se o repouso cresce.
+  - Medir **durante** um lote.
+  - Subir o limite (1,5–2 GiB) só se o repouso subir ou um lote chegar perto de 1 GiB.
+  - Continua exigindo reinício e autorização.

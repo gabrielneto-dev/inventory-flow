@@ -7,7 +7,7 @@ tags: [server, docker, cloudflare]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-19
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-QUE-20261214-deployment-method, CTX-FCT-20261214-n8n-crash-20261214, CTX-PLN-20261215-n8n-memory-headroom]
 ---
@@ -23,3 +23,21 @@ related: [CTX-QUE-20261214-deployment-method, CTX-FCT-20261214-n8n-crash-2026121
 - Pela internet: `/healthz` dá 200; `/metrics` dá 404 (métricas desligadas). Uso de memória e uptime só pelo servidor ou pelo painel de hospedagem.
 - O usuário acessa pelo `ssh my-server` no computador dele, com `sudo`.
 - Dados binários do n8n ficam em **disco** (`filesystem-v2`, visto em `binaryDataAccess` da exec. 753), não na memória. O base64 em JSON (payload, `DADOS`) continua na memória.
+
+## `docker stats` em 19/12 (~17:15 BRT, parado, ~30 min depois de um lote de 22 fotos)
+Rodado pelo usuário no servidor (`sudo` pede senha; o agente não tem).
+
+| Container | Uso / limite |
+|---|---|
+| n8n-n8n-1 | 676 MiB / 1 GiB (66%) |
+| n8n-runners-1 | 105 MiB / 512 MiB |
+| evolution-evolution-api-1 | 325 MiB / 1 GiB |
+| evolution-postgres-1 | 60 MiB / 512 MiB |
+| evolution-redis-1 | 13 MiB / 192 MiB |
+| redis-redis-shared-1 | 15 MiB / 320 MiB |
+| cloudflared-cloudflared-1 | 33 MiB / 128 MiB |
+
+- CPU de todos os containers abaixo de 1%.
+- **n8n parado:** 652 MiB em 15/12 → 676 MiB em 19/12, processo no ar desde ~14/12. Cresceu pouco em 4 dias, então vazamento grande é improvável (inferência).
+- **Pico do processo n8n:** ~790 MB (`VmHWM`), lido por `/proc` via `ssh my-server`, sem sudo.
+- **Folga parado:** ~350 MiB até o limite de 1 GiB. Passar do limite faz o Docker matar o container.
