@@ -24,3 +24,5 @@ Mudanças estruturais da memória do projeto (não é log de conversa).
 - Nova pasta `scripts/fix-rede-ipc/` (correção preparada, não aplicada).
 - Checkpoint de passagem `CTX-CP-20261221-0300-5a-tests-and-handoff`: o projeto continua em outra conta do Claude.
 - Plano `CTX-PLN-20261221-network-errors-and-ipc` concluído (Inventário `5b017729`); checkpoint `CTX-CP-20261221-0330-network-fix-published`.
+- Nova subpasta `branches/google-workspace/decisions/`; decisão `CTX-DEC-20261221-google-oauth-in-production`.
+- Plano `CTX-PLN-20261216-stable-google-auth` em andamento (conferir depois de 28/12); checkpoint `CTX-CP-20261221-1700-google-auth-in-production`.

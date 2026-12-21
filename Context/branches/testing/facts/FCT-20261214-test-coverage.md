@@ -75,4 +75,12 @@ Resultados com fotos reais da versão atual: `CTX-FCT-20261215-production-result
   - erro permanente dá ⚠️;
   - na 3ª tentativa dá ⚠️;
   - IPC→1PC.
-- **Não testado:** foto real com a versão nova; erro real de rede (o texto do erro foi simulado).
+- **Não testado:** erro real de rede (o texto do erro foi simulado).
+
+## 21/12: credenciais do Google reconectadas
+- **Testado:**
+  - fluxo inteiro numa cópia (✅ com planilha nova, 🔄, ❌, IPC→1PC, 🏫);
+  - `/menu`, `#1` e `#2` pelo WhatsApp;
+  - uma foto real pela `5b017729` no Samsung 4, com avaliação e descrição lidas da foto.
+- **Não testado:** gatilhos de planilha depois de uma edição; credenciais depois de 28/12.
+- Ver `CTX-EXP-20261221-new-google-credentials`.

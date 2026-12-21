@@ -6,7 +6,7 @@ branch: google-workspace
 tags: [google-drive, google-sheets, gemini]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 ---
 
 # Branch: google-workspace
@@ -23,7 +23,8 @@ Drive (pastas, fotos, modelo), Sheets (planilhas por escola, cotas) e Gemini (ex
 | CTX-FCT-20261214-sheets-read-quota | 60 leituras/min por usuário |
 | CTX-FCT-20261214-gemini-extraction | Uso do Gemini e 429 |
 | CTX-FCT-20261219-google-nodes-as-http | Inventário com Sheets/Drive por HTTP (desde `1f8b204d`) |
-| CTX-PLN-20261216-stable-google-auth | Plano: autenticação do Google sem reconectar à mão (candidato) |
+| CTX-PLN-20261216-stable-google-auth | Plano: autenticação sem reconectar à mão (feito em 21/12; conferir depois de 28/12) |
+| CTX-DEC-20261221-google-oauth-in-production | OAuth com o app em produção, sem Service Account; como conectar no servidor novo |
 
 ## Restrições
 - Não apagar arquivos; o conector do Drive não apaga o que o n8n criou.

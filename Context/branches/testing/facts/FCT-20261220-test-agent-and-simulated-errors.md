@@ -47,15 +47,25 @@ related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261220-post-5a-product
   6. Arquivar a cópia no fim (`archive_workflow`).
 - **Atalho que não existe:** o SDK do n8n não importa JSON, e recriar 75 nós por código é caro. A duplicação pela interface leva 3 cliques.
 
+## Fluxo inteiro numa cópia, sem WhatsApp e sem mudar a configuração (técnica de 21/12)
+Usa foto, Gemini, Sheets e Drive reais. Serve a qualquer hora, porque não toca na escola nem no inventário ativos.
+1. Duplicar o Inventário pela interface e pôr "TESTE CLAUDE" no nome.
+2. Na cópia, desativar os nós do Evolution: `Digitando`, `Reagir Recebido`, `Enviar reaction`, `Enviar Aviso` e `Baixar Foto`.
+3. Em `Buscar Grupo`, trocar o filtro para `={{ $('Webhook').first().json.grupo_teste }}`, para escolher o grupo sem usar o JID real.
+4. Criar um workflow manual que baixa a foto do Drive, monta o `body` com o base64 e o `fila.estado` com escola e inventário **1** próprios, e chama a cópia.
+5. Conferir linha do log, planilha e Drive. Arquivar os dois no fim.
+- **Não cobre:** receber, baixar e reagir pelo WhatsApp.
+
 ## Ids de teste
 - `TESTE-CLAUDE-0532` a `0552` (etapa 5a: executor e QA).
 - `0553` (rodada 1).
 - `0554` a `0557` (bloco C).
 - `0558` a `0571` (correção de rede/IPC, 21/12).
-- **Próximo: `0572`.**
+- `0572` a `0576` (credenciais novas, fluxo inteiro numa cópia, 21/12).
+- **Próximo: `0577`.**
 
 ## Cópia de 21/12 (correção de rede)
 - A cópia `dYhNfyChmbdRXNIT` trocou 4 nós por Code: `Analisar imagem`, `Inserir na Planilha`, `Baixar Foto` e `Criar Planilha da Base`.
 - Modos de `teste_modo`: `geminiDNS`, `gemini429`, `gemini400`, `grav400`, `grav503`, `gravDNS`, `dl503`, `dlDNS`, `dl404`, `copiaDNS`, `copia403`, `ok`.
-- O código de cada nó está na operação `update_workflow` descrita no plano `CTX-PLN-20261221-network-errors-and-ipc`. Basta refazer as conexões de entrada, saída 0 e saída 1.
+- O código dos 4 nós Code **não foi copiado para o repositório**: está só na própria cópia, arquivada no n8n. Para reaproveitar, ler de lá ou reescrever pelos modos acima e refazer as conexões de entrada, saída 0 e saída 1.
 - **Cuidado com o horário:** perto da meia-noite BRT, o `Resolver Estado` passa a tratar o CIE sintético como "de outro dia". Gerar as linhas depois das 00:01 BRT.

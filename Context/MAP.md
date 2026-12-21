@@ -54,7 +54,8 @@ Path: `branches/google-workspace/` · Status: active · Tags: google-drive, goog
 - Ids de pastas/planilhas, padrão de nomes, `sheetId` da aba, fórmulas T/U → `CTX-FCT-20261214-drive-sheets-structure`
 - Como gravar no Sheets sem perder linha → `CTX-EXP-20261215-concurrent-write-methods`
 - Cota do Sheets → `CTX-FCT-20261214-sheets-read-quota`
-- Credencial do Google que cai e precisa reconectar (plano, depois dos grupos novos) → `CTX-PLN-20261216-stable-google-auth`
+- Credencial do Google que caía a cada 7 dias (app em produção desde 21/12; conferir depois de 28/12) → `CTX-PLN-20261216-stable-google-auth`
+- Por que OAuth e não Service Account; como conectar no servidor novo, sem URL pública → `CTX-DEC-20261221-google-oauth-in-production`
 
 ### whatsapp
 Path: `branches/whatsapp/` · Status: active · Tags: evolution-api, groups, presence
@@ -66,6 +67,8 @@ Path: `branches/testing/` · Status: active · Tags: testing
 - Como testar sem poluir (payload "AAAA", trecho com planilhas TESTE, **foto real no inventário 1 pelo WhatsApp Web**) → `CTX-FCT-20261214-safe-test-procedure`
 - O que foi / não foi testado → `CTX-FCT-20261214-test-coverage`
 - Agente de testes `iv-testador`, horário dos testes reais, erro simulado → `CTX-FCT-20261220-test-agent-and-simulated-errors`
+- Testar o fluxo inteiro sem WhatsApp e sem mudar a configuração → `CTX-FCT-20261220-test-agent-and-simulated-errors`
+- Credenciais novas e primeira foto real na `5b017729` (21/12) → `CTX-EXP-20261221-new-google-credentials`
 - Testes de 20–21/12 (etapa 5a, fotos reais, erros simulados) → `CTX-EXP-20261220-post-5a-production-tests`
 
 ## Global (`global/`)

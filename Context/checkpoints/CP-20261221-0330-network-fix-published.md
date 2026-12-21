@@ -31,7 +31,7 @@ related: [CTX-CP-20261221-0300-5a-tests-and-handoff, CTX-PLN-20261221-network-er
 - **Gerador de testes** para o rascunho: `scripts/fix-rede-ipc/pins_rascunho.py`.
 
 ## Decisions
-- O usuário aprovou a publicação ("Pode publicar") depois de ver os 13 casos testados.
+- O usuário aprovou a publicação ("Pode publicar") depois de ver os casos testados (14 ids, 0558–0571; a mensagem ao usuário dizia 13).
 
 ## Discoveries
 - **Ordem de execução:** o ramo `Reagir Recebido → Log Recebido` fica no alto do canvas, então roda antes do Drive e do download. Por isso a `execucao` já está gravada quando a devolução filtra por ela. Comprovado nos casos de Drive.

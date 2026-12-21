@@ -1,15 +1,17 @@
 # Project State
 
 Last updated: 2026-12-21
-Latest checkpoint: `checkpoints/CP-20261221-0330-network-fix-published.md`
-Estado do n8n conferido em: 21/12/2026 ~00:25 BRT (03:25 UTC)
+Latest checkpoint: `checkpoints/CP-20261221-1700-google-auth-in-production.md`
+Estado do n8n conferido em: 21/12/2026 ~16:50 BRT (19:50 UTC)
 
-> **Passagem (21/12):** o usuário vai continuar em **outra conta do Claude, no mesmo computador**. Ler a seção "Passagem para outra conta" de `checkpoints/CP-20261221-0300-5a-tests-and-handoff.md`.
-> **21/12 ~00:20 BRT:** a correção de rede/DNS e do serial IPC foi aplicada, testada e publicada (Inventário `5b017729`). Nenhuma foto real passou por ela ainda.
+> **21/12:** correção de rede/DNS e serial IPC em produção (Inventário `5b017729`) e já aprovada com uma foto real. App do Google em produção e credenciais reconectadas.
+> Continuando em outra conta do Claude: ver "Passagem para outra conta" em `checkpoints/CP-20261221-0300-5a-tests-and-handoff.md`.
 
 ## Current objective
 - **Etapa 5a publicada e testada (20–21/12):** cota persistente devolve a foto à fila.
-- **Agora:** aplicar a correção de rede/DNS + IPC, que o usuário pediu, e depois seguir para as etapas 5b e 5c.
+- **Correção de rede/DNS + IPC:** publicada e testada.
+- **Autenticação do Google:** feita em 21/12; falta confirmar depois de 28/12.
+- **Agora:** etapas 5b e 5c, ou a próxima prioridade que o usuário escolher.
 - **Regra do usuário:** só avançar quando a etapa atual estiver "em excelência". Testar tudo e não deixar pontas soltas.
 
 ## Working
@@ -29,8 +31,9 @@ Estado do n8n conferido em: 21/12/2026 ~00:25 BRT (03:25 UTC)
 - Linha nova no **topo** via `batchUpdate`, nova tentativa que reconfere o serial, ⏳, nova tentativa em cota, foto com ou sem base64 (desde `f11752a1`).
 - Gravação comprovada em cópias: 22 simultâneas → 22 linhas, nada sobrescrito (`CTX-EXP-20261215-concurrent-write-methods`).
 - **Confirmada com foto real** (15/12 ~21:18): ✅ com linha no topo (exec. 1498, criou a planilha da escola) e 🔄 no reenvio (exec. 1500).
-- **Escola ativa** (restaurada em 20/12 às 23:33 BRT): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**.
-  - O CIE valia até 23h59 de 20/12, então já venceu: os técnicos precisam do `#1`.
+- **Google:** app OAuth em produção; as três credenciais reconectadas em 21/12 e testadas → `CTX-DEC-20261221-google-oauth-in-production`.
+- **Escola ativa** (restaurada em 21/12 às 16:49 BRT): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**.
+  - O CIE vale até 23h59 de 21/12. Depois disso os técnicos precisam do `#1`.
   - Conferir sempre em `ure - config`.
 - **Inventário 1:** livre para testes reais. O agente de testes pode mandar para a lixeira e recriar arquivos ali (`CTX-FCT-20261220-test-agent-and-simulated-errors`).
 - **Testes com fotos reais em 20–21/12:** lotes de 1, 10, 30, 5 e 40; todo ✅ virou linha (41 = 41 e 48 = 48) → `CTX-EXP-20261220-post-5a-production-tests`.
@@ -38,7 +41,9 @@ Estado do n8n conferido em: 21/12/2026 ~00:25 BRT (03:25 UTC)
 ## Not proven
 - Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
 - Etapa 5a com cota **real**, e foto real liberada de uma `espera`. O erro do Gemini e da gravação só foi simulado.
-- Inventário `5b017729` com foto real, e o texto real dos erros de rede (simulado nos testes).
+- Texto real dos erros de rede (simulado nos testes da `5b017729`).
+- Credenciais do Google durarem mais de 7 dias (conferir depois de 28/12).
+- Gatilhos das planilhas de configuração depois de uma edição, com a credencial nova.
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
@@ -54,7 +59,6 @@ Estado do n8n conferido em: 21/12/2026 ~00:25 BRT (03:25 UTC)
 - Nó Data Table com erro não usa a saída de erro (`CTX-FCT-20261219-datatable-node-error-passthrough`): sempre conferir a resposta.
 - A data da linha nova copia a formatação da linha de baixo; se alguém formatar a linha 2 como texto, a data sai como texto.
 - `sheetId` das abas fixo no workflow (993382640 e 1616365623); se a aba for recriada, ⚠️.
-- Credencial "Google Sheets account" cai e precisa reconexão manual (caiu em 16/12) → `CTX-PLN-20261216-stable-google-auth`.
 - Equipamentos legados de marcas variadas (ex.: ASUS X543U) dão ❓ no Notebook's: o técnico completa pela foto.
 - "Digitando" não aparece para o usuário.
 
@@ -62,6 +66,7 @@ Estado do n8n conferido em: 21/12/2026 ~00:25 BRT (03:25 UTC)
 Nenhum.
 
 ## Active decisions
+- Google por OAuth com o app em produção; manter os nós HTTP (`CTX-DEC-20261221-google-oauth-in-production`).
 - Linhas novas no topo (`CTX-DEC-20261215-insert-at-top`).
 - Fila própria: 3 por vez, a cada 10 s, 3 tentativas, mesma tabela (`CTX-DEC-20261219-own-photo-queue`, substitui `CTX-DEC-20261214-no-manual-queue`).
 - Estado de escola/inventário global (`CTX-DEC-20261214-global-config-state`).
@@ -82,13 +87,14 @@ Nenhum.
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
-- Depois dos 3 grupos novos: autenticação do Google sem reconexão manual → `CTX-PLN-20261216-stable-google-auth`
+- Servidor novo, sem acesso vindo da internet: dizer se há SSH e quando será a mudança; combinar como o agente vai acessar o n8n (`CTX-DEC-20261221-google-oauth-in-production`).
+- Opcional: mandar para a lixeira as sobras do teste de 21/12 no `INVENTÁRIO 1` (`CTX-EXP-20261221-new-google-credentials`).
 - Ideia para depois: legenda com padrão de emoji para STATUS/AVALIAÇÃO/etc. e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits` (usuário define a tabela de emojis e os campos)
 
 ## Next likely steps
-000. **Conferir as primeiras fotos reais na `5b017729`** (execuções sem erro, ✅ normais). Próximo id de teste: `TESTE-CLAUDE-0572`.
+000. **Depois de 28/12:** conferir se as credenciais do Google continuam funcionando e concluir `CTX-PLN-20261216-stable-google-auth`. Próximo id de teste: `TESTE-CLAUDE-0577`.
 00. **Etapa 5b** (o Roteador acorda o processador) e **5c** (gravação em lote) → `CTX-PLN-20261218-overload-protection`. Nós do Google no Cofigs e no Config: perguntar antes.
-0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos; depois, autenticação estável do Google.
+0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0b. Pendência registrada (16/12): legenda da foto e resposta à foto com padrão de emoji para preencher/alterar a linha (não é edição da foto) → `CTX-PLN-20261216-caption-and-reply-edits`; antes, o usuário define emojis e campos.
 1. Lotes 5/10/22/40 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).

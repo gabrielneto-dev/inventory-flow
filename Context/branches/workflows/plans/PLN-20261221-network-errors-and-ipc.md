@@ -110,6 +110,6 @@ Usar `test_workflow` com os fixados de sempre (`pins_teste.py`). Para as etapas 
 
 **Não testado:**
 - o texto real do erro do Gemini e do Evolution numa queda de rede (o erro foi simulado com mensagens no formato do n8n);
-- foto real com a versão nova;
+- ~~foto real com a versão nova~~: **testada em 21/12**, exec. 20033, ✅ (`CTX-EXP-20261221-new-google-credentials`);
 - foto real devolvida e liberada da `espera`;
 - a hipótese de que nenhum serial real comece com "IPC" (a base não foi consultada).

@@ -15,7 +15,7 @@ updated_at: 2026-12-21
 Workflows do n8n que formam o IV, Data Tables, comandos e código de reações.
 
 ## Estado atual
-Desde 19/12: Roteador `d1b7b216` → fila (`ure - log fotos`) → IV - Fila de Fotos `4f4c520a` (`6RywuICUu6fpKEFa`) → Inventário **`fcc56b32`** (`CTX-FCT-20261219-own-queue-live`). Antes, Inventário `9e92091f` (16/12): 6 grupos antigos iguais + 3 grupos novos (Tablet's, Notebook's, Educatron's) que identificam o modelo pelo serial/etiqueta/TV-CPU. Config Grupos `0f9583bd`. Os 5 workflows com rascunho = publicada (conferido 16/12 ~03:05 UTC). Versões anteriores só em `backups/n8n/`.
+Desde 21/12: Roteador `d1b7b216` → fila (`ure - log fotos`) → IV - Fila de Fotos `fb592958` (`6RywuICUu6fpKEFa`) → Inventário **`5b017729`** (`CTX-FCT-20261219-own-queue-live`, `CTX-PLN-20261221-network-errors-and-ipc`). Antes, Inventário `9e92091f` (16/12): 6 grupos antigos iguais + 3 grupos novos (Tablet's, Notebook's, Educatron's) que identificam o modelo pelo serial/etiqueta/TV-CPU. Config Grupos `0f9583bd`. Os 5 workflows com rascunho = publicada (conferido 16/12 ~03:05 UTC). Versões anteriores só em `backups/n8n/`.
 
 ## Conceitos centrais
 - Webhook único no Roteador; sub-workflows chamados com `waitForSubWorkflow:false`.

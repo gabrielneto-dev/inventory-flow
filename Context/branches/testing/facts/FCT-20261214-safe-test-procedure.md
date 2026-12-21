@@ -28,7 +28,7 @@ related: [CTX-FCT-20261214-test-coverage, CTX-FCT-20261214-whatsapp-groups]
 Sem `apikey` no payload de teste (o payload real traz; nunca copiar).
 
 ## IDs de mensagem já usados
-`TESTE-CLAUDE-0301` a `0316`, `0401` a `0416`, `0501` a `0511`, `0512` a `0531` (fila, 19/12), `0532` a `0557` (etapa 5a e testes de 20–21/12), `0558` a `0571` (correção de rede/IPC). Próximo: `0572`.
+`TESTE-CLAUDE-0301` a `0316`, `0401` a `0416`, `0501` a `0511`, `0512` a `0531` (fila, 19/12), `0532` a `0557` (etapa 5a e testes de 20–21/12), `0558` a `0571` (correção de rede/IPC), `0572` a `0576` (credenciais novas). Próximo: `0577`.
 
 Para testar gravação/link/fórmulas sem o Roteador: workflow temporário (Schedule + Code + HTTP com a credencial Drive `wxDFQewWuW3oyiu8`) apontando só para a planilha TESTE; arquivar no fim (feito em 16/12 com o `nA5LrfFDB4B2IVmY`, arquivado).
 - Conferir teste de gravação **na planilha**, não só pela reação: ✅ não garante a linha.
@@ -55,11 +55,13 @@ Nunca `includeData` em Webhook, Convert to File, DADOS. Usar `nodeNames` + `trun
   2. Clicar em Anexar → "Fotos e vídeos".
   3. Usar `file_upload` no input `image/*,video/...` com `multiple`.
   4. Restaurar o `click` original no fim.
+  - Se o input não estiver na página, anexá-lo ao `body` com um `aria-label` próprio, para o `find` achar (feito em 21/12).
 - **Conferir:**
   - `ure - log fotos`: filtrar `status = feito`, porque linhas em andamento trazem `mensagem` com chaves de mídia;
   - a planilha exportada em CSV pelo conector do Drive: contar serial distinto e apagar o arquivo baixado.
 - Resultado: `CTX-EXP-20261219-real-batches-via-queue`.
 
 ## 20–21/12
+- **Teste sem WhatsApp e sem mudar a configuração, a qualquer hora:** cópia do Inventário (`CTX-FCT-20261220-test-agent-and-simulated-errors`).
 - **Agente de testes, horário dos testes reais** (restaurar antes das ~23:45 BRT) e **técnica do erro simulado** numa cópia do Inventário: `CTX-FCT-20261220-test-agent-and-simulated-errors`.
 - **`INVENTÁRIO 1` está liberado para o agente de testes:** pode mandar para a lixeira e recriar planilhas e fotos de teste ali dentro (autorização do usuário, 20/12). Ver o estado atual do Drive no checkpoint mais recente.

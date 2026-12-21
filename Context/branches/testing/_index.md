@@ -21,6 +21,7 @@ Como testar o IV sem poluir planilhas, Drive e grupos reais, e o que já foi tes
 | CTX-FCT-20261214-test-coverage | Testado / não testado |
 | CTX-FCT-20261220-test-agent-and-simulated-errors | Agente `iv-testador`, horário dos testes reais, erro simulado em cópia do Inventário, próximo id |
 | CTX-EXP-20261220-post-5a-production-tests | Rodadas 1–3 com fotos reais e bloco C (erros simulados), achados |
+| CTX-EXP-20261221-new-google-credentials | Credenciais novas: cópia do fluxo, WhatsApp e primeira foto real na `5b017729` |
 
 ## Lembretes
 - Manual = rascunho; produção = publicada. Testar no rascunho, publicar depois.

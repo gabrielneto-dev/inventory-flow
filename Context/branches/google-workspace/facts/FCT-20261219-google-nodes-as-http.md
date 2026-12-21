@@ -45,6 +45,10 @@ Pedido do usuário (18–19/12). Publicado em `1f8b204d` e mantido em `fcc56b32`
 - Leitura da coluna achou as linhas certas.
 - ~~Não testado com foto real~~ **Corrigido em 21/12:** testado com fotos reais nos lotes de 19/12 (`CTX-EXP-20261219-real-batches-via-queue`) e de 20–21/12 (`CTX-EXP-20261220-post-5a-production-tests`): busca de pasta e planilha, cópia do modelo, gravação e upload da foto, tudo por HTTP.
 
+## Conta do Google (conferido em 21/12)
+- Os 14 nós HTTP usam a conta do usuário por OAuth (`predefinedCredentialType`), com as mesmas credenciais dos nós nativos. Não é "API" separada da conta.
+- Manter assim: `CTX-DEC-20261221-google-oauth-in-production`.
+
 ## Ainda com nós do Google (não convertidos)
 - Cofigs: `Atualizar Escola Atual`, `Atualizar Cie Atual`, `Atualizar Sheets Inventário` (Sheets); `Buscar Pasta`, `Criar Pasta` (Drive).
 - Config Escolas: `Buscar escolas` e gatilho do Sheets.
