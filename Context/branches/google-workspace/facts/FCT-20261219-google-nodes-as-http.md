@@ -7,7 +7,7 @@ tags: [google-drive, google-sheets, n8n, http]
 status: active
 confidence: high
 created_at: 2026-12-19
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 source_ids: []
 related: [CTX-PLN-20261218-overload-protection, CTX-FCT-20261214-drive-sheets-structure, CTX-FCT-20261214-inventory-workflow, CTX-PLN-20261216-stable-google-auth]
 valid_from: 2026-12-19
@@ -43,7 +43,7 @@ Pedido do usuário (18–19/12). Publicado em `1f8b204d` e mantido em `fcc56b32`
 - Pasta "TESTE CLAUDE API (pode ir para a lixeira)" `1Kc_XTqkTm39u3b1i--S1qv79snfdDFXB`, dentro da pasta do modelo.
 - Cópia "99999 - TESTE CLAUDE API - INVENTÁRIO" `11_9xn-bdcAaBrGgx4ezHapAUOPZRR8kdT_R8HnQjfNg`, pasta IMAGENS e foto com md5 igual ao original.
 - Leitura da coluna achou as linhas certas.
-- **Não testado** com foto real em produção (as fotos desde então pararam em 🏫: CIE de outro dia).
+- ~~Não testado com foto real~~ **Corrigido em 21/12:** testado com fotos reais nos lotes de 19/12 (`CTX-EXP-20261219-real-batches-via-queue`) e de 20–21/12 (`CTX-EXP-20261220-post-5a-production-tests`): busca de pasta e planilha, cópia do modelo, gravação e upload da foto, tudo por HTTP.
 
 ## Ainda com nós do Google (não convertidos)
 - Cofigs: `Atualizar Escola Atual`, `Atualizar Cie Atual`, `Atualizar Sheets Inventário` (Sheets); `Buscar Pasta`, `Criar Pasta` (Drive).

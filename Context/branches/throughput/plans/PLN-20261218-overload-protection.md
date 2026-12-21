@@ -7,7 +7,7 @@ tags: [throughput, queue, rate-limit, google-sheets, gemini, crash, security]
 status: in-progress
 confidence: medium
 created_at: 2026-12-18
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 source_ids: []
 related: [CTX-PLN-20261214-throughput-roadmap, CTX-PLN-20261214-webhook-without-base64, CTX-PLN-20261215-n8n-memory-headroom, CTX-EXP-20261214-manual-photo-queue, CTX-DEC-20261214-no-manual-queue, CTX-RES-20261214-n8n-concurrency-limit, CTX-PLN-20261216-stable-google-auth, CTX-PLN-20261216-caption-and-reply-edits]
 depends_on: []
@@ -75,3 +75,10 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 - Fase 2: aprovada pelo usuário (N = 3, a cada 10 s, 3 tentativas, mesma tabela) e **em produção** (`CTX-DEC-20261219-own-photo-queue`, `CTX-FCT-20261219-own-queue-live`).
 - Fase 0 (medir) não feita; fase 1.1 (webhook sem base64) é a próxima: depende do usuário.
 - Ainda não feito da fase 2: cota devolvendo a foto à fila, Roteador acordar o processador, gravação em lote por planilha.
+
+## Andamento (20–21/12)
+- **Etapa 5a feita e publicada** (Fila `fb592958`, Inventário `240cb35b`): a cota que persiste devolve a foto à fila, com status `espera`, até 2 vezes. Ver `CTX-FCT-20261220-quota-returns-to-queue`. Testes: `CTX-EXP-20261220-post-5a-production-tests`.
+- **Complemento preparado, não aplicado:** erro de rede ou DNS também devolve à fila, incluindo busca no Drive, cópia da planilha e download. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
+- **Faltam da etapa 5:**
+  - **5b:** o Roteador acorda o processador, em vez de esperar a batida de 10 s. A vazão continua ~8,5 fotos/min.
+  - **5c:** gravação em lote por planilha.

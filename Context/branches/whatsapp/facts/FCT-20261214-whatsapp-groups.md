@@ -7,7 +7,7 @@ tags: [whatsapp, groups]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-QUE-20261214-unregistered-group-model]
 ---
@@ -32,3 +32,6 @@ Os nomes nas tabelas do n8n têm prefixo "IV - " (ex.: "IV - Chromebook Samsung 
 
 ## 19/12
 Samsung 4 e Samsung Go têm os mesmos 4 membros (dois técnicos, o usuário e o bot). Configs também. Qualquer mensagem de teste nesses grupos é vista pelos técnicos.
+
+## 21/12
+- IV - Notebook's tem 4 membros (visto pelo agente de testes, que mandou 3 fotos de teste nele).

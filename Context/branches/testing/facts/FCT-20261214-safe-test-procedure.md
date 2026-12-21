@@ -7,7 +7,7 @@ tags: [testing, n8n, execution]
 status: active
 confidence: verified
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-FCT-20261214-test-coverage, CTX-FCT-20261214-whatsapp-groups]
 ---
@@ -28,7 +28,7 @@ related: [CTX-FCT-20261214-test-coverage, CTX-FCT-20261214-whatsapp-groups]
 Sem `apikey` no payload de teste (o payload real traz; nunca copiar).
 
 ## IDs de mensagem já usados
-`TESTE-CLAUDE-0301` a `0316`, `0401` a `0416`, `0501` a `0511`, `0512` a `0531` (fila, 19/12). Próximo: `0532`.
+`TESTE-CLAUDE-0301` a `0316`, `0401` a `0416`, `0501` a `0511`, `0512` a `0531` (fila, 19/12), `0532` a `0557` (etapa 5a e testes de 20–21/12). Próximo: `0558`.
 
 Para testar gravação/link/fórmulas sem o Roteador: workflow temporário (Schedule + Code + HTTP com a credencial Drive `wxDFQewWuW3oyiu8`) apontando só para a planilha TESTE; arquivar no fim (feito em 16/12 com o `nA5LrfFDB4B2IVmY`, arquivado).
 - Conferir teste de gravação **na planilha**, não só pela reação: ✅ não garante a linha.
@@ -59,3 +59,7 @@ Nunca `includeData` em Webhook, Convert to File, DADOS. Usar `nodeNames` + `trun
   - `ure - log fotos`: filtrar `status = feito`, porque linhas em andamento trazem `mensagem` com chaves de mídia;
   - a planilha exportada em CSV pelo conector do Drive: contar serial distinto e apagar o arquivo baixado.
 - Resultado: `CTX-EXP-20261219-real-batches-via-queue`.
+
+## 20–21/12
+- **Agente de testes, horário dos testes reais** (restaurar antes das ~23:45 BRT) e **técnica do erro simulado** numa cópia do Inventário: `CTX-FCT-20261220-test-agent-and-simulated-errors`.
+- **`INVENTÁRIO 1` está liberado para o agente de testes:** pode mandar para a lixeira e recriar planilhas e fotos de teste ali dentro (autorização do usuário, 20/12). Ver o estado atual do Drive no checkpoint mais recente.

@@ -25,6 +25,7 @@ Path: `branches/throughput/` · Status: active · Tags: rate-limit, queue, concu
 - Fotos reais pela fila: lotes até 40, memória durante o lote, planilha duplicada → `CTX-EXP-20261219-real-batches-via-queue`
 - O que fazer a seguir → `CTX-PLN-20261214-throughput-roadmap`
 - Proteção contra sobrecarga + Sheets por API (fases 0–3, 18/12) → `CTX-PLN-20261218-overload-protection`
+- Etapa 5a: cota persistente devolve à fila (20/12) → `CTX-FCT-20261220-quota-returns-to-queue`
 
 ### infrastructure
 Path: `branches/infrastructure/` · Status: active · Tags: server, docker, crash
@@ -33,6 +34,7 @@ Path: `branches/infrastructure/` · Status: active · Tags: server, docker, cras
 - Hospedagem (docker compose, memória) → `CTX-FCT-20261214-n8n-hosting`
 - Dar mais memória ao n8n (não precisa por enquanto; medições de 19/12) → `CTX-PLN-20261215-n8n-memory-headroom`
 - Acesso: `ssh my-server` funciona no computador do usuário, sem Docker (sudo pede senha) → `CLAUDE.md`
+- n8n sem DNS depois do reinício do servidor (20/12) → `CTX-FCT-20261220-docker-dns-after-reboot`
 
 ### workflows
 Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
@@ -45,6 +47,7 @@ Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
 - Por que só regras com > 10 casos e o Gemini só lê → `CTX-DEC-20261216-serial-rule-criteria`
 - Medir regras de novo na base: `scripts/serial-rules/`
 - Ideia: legenda com emojis e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits`
+- **Pendente:** erro de rede/DNS devolve à fila + serial IPC → `CTX-PLN-20261221-network-errors-and-ipc` (arquivos em `scripts/fix-rede-ipc/`)
 
 ### google-workspace
 Path: `branches/google-workspace/` · Status: active · Tags: google-drive, google-sheets, gemini
@@ -62,6 +65,8 @@ Path: `branches/whatsapp/` · Status: active · Tags: evolution-api, groups, pre
 Path: `branches/testing/` · Status: active · Tags: testing
 - Como testar sem poluir (payload "AAAA", trecho com planilhas TESTE, **foto real no inventário 1 pelo WhatsApp Web**) → `CTX-FCT-20261214-safe-test-procedure`
 - O que foi / não foi testado → `CTX-FCT-20261214-test-coverage`
+- Agente de testes `iv-testador`, horário dos testes reais, erro simulado → `CTX-FCT-20261220-test-agent-and-simulated-errors`
+- Testes de 20–21/12 (etapa 5a, fotos reais, erros simulados) → `CTX-EXP-20261220-post-5a-production-tests`
 
 ## Global (`global/`)
 - Decisões: estado global de escola/inventário (`CTX-DEC-20261214-global-config-state`); rotação da apikey adiada (`CTX-DEC-20261214-defer-apikey-rotation`)
@@ -69,6 +74,6 @@ Path: `branches/testing/` · Status: active · Tags: testing
 - Perguntas: troca de escola às 23:41 (`CTX-QUE-20261214-config-changed-2341`)
 
 ## Outros
-- Checkpoints: `checkpoints/` (mais recente em `STATE.md`). **Passagem para outra conta (19/12):** `CTX-CP-20261219-2045-real-batches-and-handoff`
+- Checkpoints: `checkpoints/` (mais recente em `STATE.md`). **Passagem para outra conta (21/12):** `CTX-CP-20261221-0300-5a-tests-and-handoff`
 - Evidências: `sources/`
 - Catálogo (busca por id/tag/status): `_meta/catalog.jsonl`

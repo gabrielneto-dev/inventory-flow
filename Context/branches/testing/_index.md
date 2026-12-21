@@ -6,7 +6,7 @@ branch: testing
 tags: [testing]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-15
+updated_at: 2026-12-21
 ---
 
 # Branch: testing
@@ -19,6 +19,8 @@ Como testar o IV sem poluir planilhas, Drive e grupos reais, e o que já foi tes
 |---|---|
 | CTX-FCT-20261214-safe-test-procedure | Payload "AAAA", grupo Samsung Go, IDs usados, teste de trecho com planilhas TESTE |
 | CTX-FCT-20261214-test-coverage | Testado / não testado |
+| CTX-FCT-20261220-test-agent-and-simulated-errors | Agente `iv-testador`, horário dos testes reais, erro simulado em cópia do Inventário, próximo id |
+| CTX-EXP-20261220-post-5a-production-tests | Rodadas 1–3 com fotos reais e bloco C (erros simulados), achados |
 
 ## Lembretes
 - Manual = rascunho; produção = publicada. Testar no rascunho, publicar depois.

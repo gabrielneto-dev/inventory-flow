@@ -17,3 +17,9 @@ Mudanças estruturais da memória do projeto (não é log de conversa).
 - Decisão `CTX-DEC-20261214-no-manual-queue` substituída por `CTX-DEC-20261219-own-photo-queue`; regra correspondente do `AGENTS.md` atualizada.
 - Novo experimento `CTX-EXP-20261219-real-batches-via-queue`; plano do webhook sem base64 e decisão de lote manual concluídos.
 - Checkpoint de passagem `CTX-CP-20261219-2045-real-batches-and-handoff`: o projeto continua em outra conta do Claude, no mesmo computador.
+
+## 2026-12-21
+- Nova subpasta `branches/testing/experiments/`.
+- Novo agente de projeto `.claude/agents/iv-testador.md`.
+- Nova pasta `scripts/fix-rede-ipc/` (correção preparada, não aplicada).
+- Checkpoint de passagem `CTX-CP-20261221-0300-5a-tests-and-handoff`: o projeto continua em outra conta do Claude.

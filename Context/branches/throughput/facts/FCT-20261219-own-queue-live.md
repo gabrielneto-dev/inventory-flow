@@ -7,7 +7,7 @@ tags: [queue, concurrency, data-table, evolution-api, n8n]
 status: active
 confidence: high
 created_at: 2026-12-19
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 source_ids: []
 related: [CTX-DEC-20261219-own-photo-queue, CTX-FCT-20261219-datatable-node-error-passthrough, CTX-PLN-20261214-webhook-without-base64, CTX-FCT-20261214-router-architecture, CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261214-data-tables]
 valid_from: 2026-12-19
@@ -77,3 +77,8 @@ valid_from: 2026-12-19
 ## Pendências da fila (etapas 4–5 do plano)
 - Webhook Base64 desligado em 19/12. Memória do n8n em repouso ~590 MB, pico ~790 MB (`CTX-EXP-20261219-real-batches-via-queue`); medir durante um lote fica para depois.
 - Depois: erro de cota devolve a foto à fila com espera, em vez do Wait; Roteador "acorda" o processador para zerar o atraso; gravação em lote por planilha.
+
+## Atualização 20/12 (etapa 5a)
+- **Status novo `espera`:** foto devolvida por cota persistente, liberada pela Fila quando `pego_em` passa. Ver `CTX-FCT-20261220-quota-returns-to-queue`.
+- **Versões:** Fila `fb592958` (nós `Esperas Vencidas` → `Liberar`) e Inventário `240cb35b`.
+- **Lotes reais depois da publicação:** 1, 10, 30, 5 e 40 fotos, todos sem perda. Ver `CTX-EXP-20261220-post-5a-production-tests`.

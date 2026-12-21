@@ -7,7 +7,7 @@ tags: [testing]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261214-manual-photo-queue, CTX-EXP-20261215-concurrent-write-methods]
 valid_from: 2026-12-14
@@ -51,3 +51,20 @@ Resultados com fotos reais da versão atual: `CTX-FCT-20261215-production-result
   - lote acima de 40;
   - escolas diferentes ao mesmo tempo;
   - grupos novos (Tablet's, Notebook's, Educatron's) pela fila.
+
+## 20–21/12: etapa 5a e testes depois da publicação
+- **Testado:**
+  - devolução por cota na leitura (rascunho e produção);
+  - devolução no Gemini e na gravação (erro simulado);
+  - esgotamento na 3ª tentativa;
+  - liberação pela Fila publicada;
+  - lotes reais de 1, 10, 30, 5 e 40;
+  - planilha recriada em paralelo;
+  - ❌, 🔄 e ❓ (IPC) com foto real;
+  - regras 1PC e 4AB no Notebook's.
+- **Não testado:**
+  - cota real;
+  - foto real liberada de uma `espera`;
+  - duas execuções da mesma foto ao mesmo tempo;
+  - Educatron e Tablet's depois da 5a.
+- Ver `CTX-EXP-20261220-post-5a-production-tests`.

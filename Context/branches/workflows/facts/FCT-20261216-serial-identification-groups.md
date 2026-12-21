@@ -7,7 +7,7 @@ tags: [n8n, workflow, serial-number, gemini, google-sheets, groups]
 status: active
 confidence: high
 created_at: 2026-12-16
-updated_at: 2026-12-16
+updated_at: 2026-12-21
 source_ids: []
 related: [CTX-DEC-20261216-serial-rule-criteria, CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261214-whatsapp-groups, CTX-FCT-20261214-data-tables, CTX-RSK-20261215-no-workflow-rollback]
 valid_from: 2026-12-16
@@ -70,3 +70,9 @@ Notebooks (`serial-notebook`):
 ## Testes reais (16/12, escola 49700)
 - TV ✅ (`TV LG 75"`), CPU ✅, tablet 4AD… T2040 ✅, Motion ✅ (após `9e92091f`). Uma vez a TV saiu como CPU (exec. 1528) — aceito pelo usuário.
 - Não testado: lote nos grupos novos; ❓ com foto real; R8/R9 e N6440 com foto real.
+
+## Testes reais de 21/12 (IV - Notebook's, escola 27285, inventário 1)
+- `1PC236N10100549` deu ✅ M11W PRO CL (64 GB).
+- `4AB12P50C` (9 caracteres) deu ✅ N1110 (64 GB). Está correto: é o tamanho da regra `^4A[B9]`+6. No Samsung 4, o mesmo serial dá ❌ pelo `tam_serial` do grupo.
+- **`IPC236N10100448`:** o Gemini leu "I" no lugar do "1" e a foto deu ❓, com linha sem categoria.
+  - Correção preparada, não aplicada: trocar `IPC` + 12 por `1PC` no Validador. Ver `CTX-PLN-20261221-network-errors-and-ipc`.

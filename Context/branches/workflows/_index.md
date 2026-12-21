@@ -6,7 +6,7 @@ branch: workflows
 tags: [n8n, workflow]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 ---
 
 # Branch: workflows
@@ -36,6 +36,7 @@ Desde 19/12: Roteador `d1b7b216` → fila (`ure - log fotos`) → IV - Fila de F
 | CTX-DEC-20261216-serial-rule-criteria | Critérios das regras (≥75%, >10 casos, Gemini só lê) |
 | CTX-FCT-20261219-datatable-node-error-passthrough | Nó Data Table com erro segue pela saída normal: conferir a resposta |
 | CTX-PLN-20261216-caption-and-reply-edits | Ideia: legenda e resposta com padrão de emoji (candidato) |
+| CTX-PLN-20261221-network-errors-and-ipc | **Pendente (pedido do usuário):** erro de rede/DNS devolve à fila + IPC→1PC; arquivos em `scripts/fix-rede-ipc/` |
 
 ## Decisões ativas
 - CTX-DEC-20261214-global-config-state (global)

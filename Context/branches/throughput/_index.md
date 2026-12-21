@@ -6,7 +6,7 @@ branch: throughput
 tags: [rate-limit, queue, concurrency]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-21
 ---
 
 # Branch: throughput
@@ -37,6 +37,7 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 | CTX-FCT-20261219-own-queue-live | Fila em produção: versões, status, testes, não testado |
 | CTX-PLN-20261218-overload-protection | Plano de proteção contra sobrecarga (em andamento) |
 | CTX-EXP-20261219-real-batches-via-queue | Fotos reais pela fila: 1+1+5+10+22+40, sem perda; pico do n8n 749,5 MiB / 1 GiB; proteção contra cópia duplicada da planilha comprovada |
+| CTX-FCT-20261220-quota-returns-to-queue | Etapa 5a: cota persistente devolve a foto à fila (`espera`), Fila `fb592958` / Inventário `240cb35b` |
 
 ## Decisões ativas
 - CTX-DEC-20261215-insert-at-top — gravar no topo

@@ -1,33 +1,52 @@
 # Project State
 
-Last updated: 2026-12-19
-Latest checkpoint: `checkpoints/CP-20261219-2045-real-batches-and-handoff.md`
-Estado do n8n conferido em: 19/12/2026 ~17:30 BRT (20:30 UTC)
+Last updated: 2026-12-21
+Latest checkpoint: `checkpoints/CP-20261221-0300-5a-tests-and-handoff.md`
+Estado do n8n conferido em: 21/12/2026 ~00:00 BRT (03:00 UTC)
 
-> **Passagem (19/12):** o usuário vai continuar em **outra conta do Claude, no mesmo computador**. Ler primeiro o checkpoint acima, seção "Passagem para outra conta": conectores necessários, o que não vem pelo git e o estado atual.
+> **Passagem (21/12):** o usuário vai continuar em **outra conta do Claude, no mesmo computador**. Ler primeiro o checkpoint acima, seção "Passagem para outra conta".
+> **Trabalho em aberto:** o usuário pediu para corrigir o erro de rede/DNS e o serial IPC. A correção está pronta em `scripts/fix-rede-ipc/` e **não foi aplicada** (`CTX-PLN-20261221-network-errors-and-ipc`).
 
 ## Current objective
-Fila própria em produção e validada com fotos reais (19/12: lotes 5/10/22/40, todo ✅ virou linha, webhook já sem base64, pico de memória 749,5 MiB / 1 GiB). Próximo: etapa 5 (rodadas mais rápidas, cota devolve à fila, gravação em lote) e acompanhar a primeira semana real.
+- **Etapa 5a publicada e testada (20–21/12):** cota persistente devolve a foto à fila.
+- **Agora:** aplicar a correção de rede/DNS + IPC, que o usuário pediu, e depois seguir para as etapas 5b e 5c.
+- **Regra do usuário:** só avançar quando a etapa atual estiver "em excelência". Testar tudo e não deixar pontas soltas.
 
 ## Working
 - Fluxo foto → Roteador grava na fila + ⏳ → IV - Fila de Fotos (a cada 10 s, até 3 por vez) → Inventário baixa a foto → Gemini → validação → planilha → reação final → foto no Drive.
-- Produção (19/12): Roteador **`d1b7b216`**, IV - Fila de Fotos **`4f4c520a`** (`6RywuICUu6fpKEFa`), IV - Inventário **`fcc56b32`** (Sheets/Drive por HTTP desde `1f8b204d`); Config Grupos `0f9583bd`, Cofigs `2479a993`, Config Escolas `b6fcd732`. Todos com rascunho = publicada.
-- Volta atrás da fila: republicar Roteador `524ff89c` e despublicar o IV - Fila de Fotos.
+- **Produção (21/12):**
+  - Roteador **`d1b7b216`**;
+  - IV - Fila de Fotos **`fb592958`** (`6RywuICUu6fpKEFa`);
+  - IV - Inventário **`240cb35b`** (`ZPSEPiNXGXbLJ2FJ`);
+  - Config Grupos `0f9583bd`, Cofigs `2479a993`, Config Escolas `b6fcd732`.
+  - Rascunho = publicada.
+- **Cota que persiste devolve a foto à fila** (status `espera`, até 2 vezes) → `CTX-FCT-20261220-quota-returns-to-queue`.
+- **Desfazer a 5a:** republicar o Inventário `78fb0671` e depois a Fila `4f4c520a`.
+- **Desfazer a fila inteira:** republicar o Roteador `524ff89c` e despublicar a Fila.
 - 9 grupos: 6 com modelo fixo + IV - Tablet's / IV - Notebook's (modelo pelo serial; Notebook's também pela etiqueta) + IV - Educatron's (TV/CPU na aba TVs e Educatrons) → `CTX-FCT-20261216-serial-identification-groups`. Testado com fotos reais: TV, CPU, tablet T2040, Motion.
 - Linha nova no **topo** via `batchUpdate`, nova tentativa que reconfere o serial, ⏳, nova tentativa em cota, foto com ou sem base64 (desde `f11752a1`).
 - Gravação comprovada em cópias: 22 simultâneas → 22 linhas, nada sobrescrito (`CTX-EXP-20261215-concurrent-write-methods`).
 - **Confirmada com foto real** (15/12 ~21:18): ✅ com linha no topo (exec. 1498, criou a planilha da escola) e 🔄 no reenvio (exec. 1500).
-- Escola ativa (19/12 20:29 UTC): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**; o CIE vale até 23h59 do dia. Muda com frequência: conferir em `ure - config`. O inventário 1 é livre para testes reais (autorização do usuário, 19/12).
+- **Escola ativa** (restaurada em 20/12 às 23:33 BRT): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**.
+  - O CIE valia até 23h59 de 20/12, então já venceu: os técnicos precisam do `#1`.
+  - Conferir sempre em `ure - config`.
+- **Inventário 1:** livre para testes reais. O agente de testes pode mandar para a lixeira e recriar arquivos ali (`CTX-FCT-20261220-test-agent-and-simulated-errors`).
+- **Testes com fotos reais em 20–21/12:** lotes de 1, 10, 30, 5 e 40; todo ✅ virou linha (41 = 41 e 48 = 48) → `CTX-EXP-20261220-post-5a-production-tests`.
 
 ## Not proven
 - Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
+- Etapa 5a com cota **real**, e foto real liberada de uma `espera`. O erro do Gemini e da gravação só foi simulado.
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
 
 ## Broken / limited
+- **Erro de rede ou DNS dá ⚠️ na hora**, sem devolver à fila. Testado. Correção pronta e não aplicada: `CTX-PLN-20261221-network-errors-and-ipc`.
+- **Serial Multilaser lido como "IPC…"** dá ❓, com a linha sem modelo. Mesmo plano.
+- **Depois de um reinício do servidor, o n8n pode ficar sem DNS externo** (20/12). Contorno: `docker restart` dos containers n8n e runners. Correção permanente no `daemon.json`, pendente com o usuário: `CTX-FCT-20261220-docker-dns-after-reboot`.
+- O Cofigs responde duas vezes quando o Evolution entrega o mesmo comando duas vezes.
 - Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga: ~300 MiB parado, ~275 MiB no pico de lote. Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
-- Vazão ~9 fotos/min (rodada de 3 a cada ~20 s): 22 fotos em ~2,5 min, 40 em ~5 min.
+- Vazão ~8,5–9 fotos/min (rodada de 3 a cada ~20 s): 40 fotos em ~4 min 46 s (21/12).
 - Samsung Go não é mais grupo só de teste: dois técnicos estão nele (e no Samsung 4).
 - Resultado da foto chega até ~10 s mais tarde (intervalo do processador).
 - Nó Data Table com erro não usa a saída de erro (`CTX-FCT-20261219-datatable-node-error-passthrough`): sempre conferir a resposta.
@@ -52,17 +71,21 @@ Nenhum.
 - Efeitos de `waitForSubWorkflow:true` + limite 1 → `CTX-QUE-20261214-wait-for-subworkflow-impact`
 
 ## Pending user actions
+- **Com sudo, num horário sem fotos:** fixar o DNS dos containers em `/etc/docker/daemon.json` e reiniciar o Docker (`CTX-FCT-20261220-docker-dns-after-reboot`).
+- **Decidir:**
+  - limpar o campo `mensagem` da linha `sombra` id 5 de 19/12, que ainda tem a chave de mídia de uma foto real;
+  - corrigir o Cofigs para ignorar comando repetido.
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
-- Mandar para a lixeira, se quiser, a planilha de teste "27285 - JUVENAL GIRALDELLI - INVENTÁRIO" do inventário 1 (a nova, de 19/12 20:24) e as fotos de teste da pasta IMAGENS.
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
 - Depois dos 3 grupos novos: autenticação do Google sem reconexão manual → `CTX-PLN-20261216-stable-google-auth`
 - Ideia para depois: legenda com padrão de emoji para STATUS/AVALIAÇÃO/etc. e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits` (usuário define a tabela de emojis e os campos)
 
 ## Next likely steps
-00. Feito em 19/12: fotos reais pela fila e webhook sem base64. Próximo: etapa 5 (cota devolve à fila, Roteador acorda o processador, gravação em lote); nós do Google no Cofigs/Config (perguntar). Próximo id de teste: `TESTE-CLAUDE-0532`.
+000. **Aplicar, testar e publicar a correção de rede/DNS + IPC** → `CTX-PLN-20261221-network-errors-and-ipc` e `scripts/fix-rede-ipc/README.md`. Próximo id de teste: `TESTE-CLAUDE-0558`.
+00. **Etapa 5b** (o Roteador acorda o processador) e **5c** (gravação em lote) → `CTX-PLN-20261218-overload-protection`. Nós do Google no Cofigs e no Config: perguntar antes.
 0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos; depois, autenticação estável do Google.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0b. Pendência registrada (16/12): legenda da foto e resposta à foto com padrão de emoji para preencher/alterar a linha (não é edição da foto) → `CTX-PLN-20261216-caption-and-reply-edits`; antes, o usuário define emojis e campos.
