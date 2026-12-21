@@ -19,6 +19,7 @@ Acabar com a reconexão manual do Google, de um jeito que funcione também no se
 - **Google Cloud:** o app OAuth "n8n" saiu de "Testing" para **"Em produção"**, com links de privacidade e termos. Domínios autorizados: o do usuário e `google.com` (o Google exigiu, por causa do Google Sites).
 - **Site:** Google Sites "GNS Lab - Privacidade e Termos", publicado na conta do usuário. As três páginas abrem sem login.
 - **n8n:** o usuário reconectou "Google Sheets account", "Drive" e "Sheets Trigger account" (~19:36 UTC).
+- **Google Cloud, depois do primeiro salvamento:** redirect `http://localhost:5678/rest/oauth2-credential/callback` acrescentado ao cliente OAuth. O endereço atual continua; conferido depois de recarregar.
 - **Workflows de produção: nenhuma mudança.**
 
 ## Decisions
@@ -43,7 +44,7 @@ Acabar com a reconexão manual do Google, de um jeito que funcione também no se
 - **Só no computador do usuário, fora do Git:** `site-gnslab/` (textos do site, com o e-mail de contato), `diag.txt` e `diag2.txt`. Não commitar.
 
 ## Open questions
-- O usuário acessa o servidor novo por SSH? (sem resposta)
+- ~~O usuário acessa o servidor novo por SSH?~~ Ainda não; segue no servidor atual por enquanto.
 - Como o agente vai acessar o n8n quando não houver túnel?
 - Limpar a `mensagem` da linha `sombra` id 5? Corrigir o Cofigs que responde em dobro?
 
@@ -51,7 +52,7 @@ Acabar com a reconexão manual do Google, de um jeito que funcione também no se
 1. Depois de **28/12**: conferir se as credenciais continuam funcionando; se sim, concluir o plano.
 2. Usuário, com sudo: DNS fixo no `daemon.json` (`CTX-FCT-20261220-docker-dns-after-reboot`).
 3. Etapas 5b e 5c (`CTX-PLN-20261218-overload-protection`).
-4. Mudança de servidor, quando o usuário marcar.
+4. Mudança de servidor, quando o usuário tiver acesso ao novo.
 
 ## Context records created or updated
 - **Criados:** a decisão e o experimento acima.

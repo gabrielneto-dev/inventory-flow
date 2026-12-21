@@ -17,7 +17,7 @@ related: [CTX-DEC-20261221-google-oauth-in-production, CTX-EXP-20261221-new-goog
 - **Escolha:** só OAuth, sem Service Account (`CTX-DEC-20261221-google-oauth-in-production`). O "desenho provável" abaixo foi descartado.
 - **Falta:**
   1. depois de **28/12**, conferir se as credenciais continuam funcionando e concluir o plano;
-  2. no servidor novo, conectar por túnel SSH (passos na decisão);
+  2. no servidor novo, conectar por túnel SSH (passos na decisão; o redirect `localhost` já foi cadastrado em 21/12);
   3. alerta de credencial caída (ideia, não aprovada).
 
 ## Problema (fato)
