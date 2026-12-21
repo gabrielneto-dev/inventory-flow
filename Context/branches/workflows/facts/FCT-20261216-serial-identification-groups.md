@@ -75,4 +75,4 @@ Notebooks (`serial-notebook`):
 - `1PC236N10100549` deu ✅ M11W PRO CL (64 GB).
 - `4AB12P50C` (9 caracteres) deu ✅ N1110 (64 GB). Está correto: é o tamanho da regra `^4A[B9]`+6. No Samsung 4, o mesmo serial dá ❌ pelo `tam_serial` do grupo.
 - **`IPC236N10100448`:** o Gemini leu "I" no lugar do "1" e a foto deu ❓, com linha sem categoria.
-  - Correção preparada, não aplicada: trocar `IPC` + 12 por `1PC` no Validador. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
+  - **Corrigido na `5b017729` (21/12):** `IPC` + 12 vira `1PC` + 12 no Validador, que grava `serial_corrigido: true` na saída. Testado no rascunho, sem foto real. Ver `CTX-PLN-20261221-network-errors-and-ipc`.

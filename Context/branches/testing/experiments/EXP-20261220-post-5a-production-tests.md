@@ -77,8 +77,8 @@ Cópia temporária do Inventário: `Analisar imagem` e `Inserir na Planilha` for
 - Educatron e Tablet's depois da 5a.
 
 ## Achados
-- **MÉDIO, a corrigir:** erro de rede ou DNS dá ⚠️ na hora, e a busca no Drive é o primeiro ponto a falhar. Correção em `CTX-PLN-20261221-network-errors-and-ipc`.
-- **MÉDIO, a corrigir:** o serial IPC entra como ❓, com o serial errado. Mesmo plano.
+- **MÉDIO, corrigido em 21/12 (`5b017729`):** erro de rede ou DNS dava ⚠️ na hora, e a busca no Drive é o primeiro ponto a falhar. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
+- **MÉDIO, corrigido em 21/12 (`5b017729`):** o serial IPC entrava como ❓, com o serial errado. Mesmo plano.
 - **BAIXO:** o Cofigs não descarta comando repetido. Na rodada 1, o primeiro `#2 1` chegou 2 vezes, com ~4,5 min de atraso e o mesmo id de mensagem, durante a queda de rede, e o bot respondeu 2 vezes.
 - **BAIXO:** recriação concorrente da planilha gera cópias extras, que vão para a lixeira sozinhas, sem perda.
 - **BAIXO:** enquanto a linha está `na_fila` ou `processando`, a coluna `mensagem` guarda o payload com a chave de mídia. Ela é limpa no `feito`.

@@ -1,4 +1,6 @@
-# Correção pendente: erro de rede como temporário + serial IPC (preparada em 21/12/2026, NÃO aplicada)
+# Correção: erro de rede como temporário + serial IPC (aplicada e publicada em 21/12/2026: Inventário `5b017729`)
+
+Estes arquivos ficam como registro e para refazer testes.
 
 Plano completo: `Context/branches/workflows/plans/PLN-20261221-network-errors-and-ipc.md`.
 
@@ -10,7 +12,8 @@ Plano completo: `Context/branches/workflows/plans/PLN-20261221-network-errors-an
   - o `motivo` do `Cota: Devolver à Fila`;
   - o `jsCode` do `Validador`, igual a `validador.js`.
 - `validador.js`: Validador da `240cb35b` com a troca `IPC…` → `1PC…` e o campo `serial_corrigido`. Diferença: `diff` contra o Validador de `backups/n8n/IV-Inventario_240cb35b_2026-12-20.json`.
-- `pins_teste.py`: gera a linha sintética e o pinData de `test_workflow`.
+- `pins_rascunho.py`: gera a linha sintética e o pinData para testar o **rascunho**. Modos: `grupo` ou `serial-notebook`; resposta da planilha `NOVO` ou `DUP`; Drive `ok`, `pasta_dns`, `planilha_dns` ou `pasta_inexistente`.
+- `pins_teste.py` (antigo, do bloco C): gera a linha sintética e o pinData de `test_workflow`.
   - Uso: `python3 -I pins_teste.py TESTE-CLAUDE-NNNN <tentativas> <teste_modo> <NOVO|DUP>`.
   - O `teste_modo` só tem efeito numa cópia em que `Analisar imagem` e `Inserir na Planilha` foram trocados por nós Code que simulam erro. Ver a técnica em `CTX-FCT-20261220-test-agent-and-simulated-errors`.
 

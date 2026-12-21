@@ -42,7 +42,7 @@ related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261220-post-5a-product
   2. Na cópia, com `update_workflow`: `removeNode` do nó real, `addNode` de um Code com o **mesmo nome**, `setNodeSettings onError: continueErrorOutput`, e refazer as conexões (entrada, saída 0 e saída 1).
   3. O Code lê `$('Webhook').first().json.teste_modo` (pinado no gatilho) e lança o erro escolhido (`throw new Error('…429…')`) ou devolve uma resposta no formato real.
      - O item de erro sai como `{ error: "<mensagem> [line N]" }`, somado aos campos de entrada.
-  4. `test_workflow` com os fixados de sempre, gerados por `scripts/fix-rede-ipc/pins_teste.py`. Os nós Code e os Data Table rodam de verdade, filtrados pelo `msg_id` de teste.
+  4. `test_workflow` com os fixados de sempre, gerados por `scripts/fix-rede-ipc/pins_rascunho.py`. Tirar dos fixados os nós que viraram Code e pôr `teste_modo` e `teste_serial` no Webhook. Os nós Code e os Data Table rodam de verdade, filtrados pelo `msg_id` de teste.
   5. Limpar cada linha que ficar em `espera` rodando o caso `ok` com o mesmo id e `tentativas` igual à da linha. O `Log Final` deixa `feito` e `mensagem ''`.
   6. Arquivar a cópia no fim (`archive_workflow`).
 - **Atalho que não existe:** o SDK do n8n não importa JSON, e recriar 75 nós por código é caro. A duplicação pela interface leva 3 cliques.
@@ -51,4 +51,11 @@ related: [CTX-FCT-20261214-safe-test-procedure, CTX-EXP-20261220-post-5a-product
 - `TESTE-CLAUDE-0532` a `0552` (etapa 5a: executor e QA).
 - `0553` (rodada 1).
 - `0554` a `0557` (bloco C).
-- **Próximo: `0558`.**
+- `0558` a `0571` (correção de rede/IPC, 21/12).
+- **Próximo: `0572`.**
+
+## Cópia de 21/12 (correção de rede)
+- A cópia `dYhNfyChmbdRXNIT` trocou 4 nós por Code: `Analisar imagem`, `Inserir na Planilha`, `Baixar Foto` e `Criar Planilha da Base`.
+- Modos de `teste_modo`: `geminiDNS`, `gemini429`, `gemini400`, `grav400`, `grav503`, `gravDNS`, `dl503`, `dlDNS`, `dl404`, `copiaDNS`, `copia403`, `ok`.
+- O código de cada nó está na operação `update_workflow` descrita no plano `CTX-PLN-20261221-network-errors-and-ipc`. Basta refazer as conexões de entrada, saída 0 e saída 1.
+- **Cuidado com o horário:** perto da meia-noite BRT, o `Resolver Estado` passa a tratar o CIE sintético como "de outro dia". Gerar as linhas depois das 00:01 BRT.

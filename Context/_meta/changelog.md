@@ -23,3 +23,4 @@ Mudanças estruturais da memória do projeto (não é log de conversa).
 - Novo agente de projeto `.claude/agents/iv-testador.md`.
 - Nova pasta `scripts/fix-rede-ipc/` (correção preparada, não aplicada).
 - Checkpoint de passagem `CTX-CP-20261221-0300-5a-tests-and-handoff`: o projeto continua em outra conta do Claude.
+- Plano `CTX-PLN-20261221-network-errors-and-ipc` concluído (Inventário `5b017729`); checkpoint `CTX-CP-20261221-0330-network-fix-published`.

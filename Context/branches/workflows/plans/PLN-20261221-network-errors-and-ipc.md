@@ -4,7 +4,7 @@ type: plan
 title: Erro de rede/DNS tratado como temporário (devolve à fila) e serial IPC lido como 1PC
 branch: workflows
 tags: [n8n, workflow, queue, gemini, google-sheets, google-drive, serial-number, dns]
-status: proposed
+status: completed
 confidence: high
 created_at: 2026-12-21
 updated_at: 2026-12-21
@@ -20,10 +20,12 @@ revisit_at: null
 
 # Correção pendente: erro de rede como temporário + IPC → 1PC
 
-**Status:** o usuário pediu "Corrigir os dois" em 21/12, por volta de 00:00 BRT.
-- As operações foram preparadas e **não aplicadas**: a sessão foi interrompida para a passagem de conta.
-- O rascunho do Inventário continua igual à produção, `240cb35b` (conferido em 21/12 ~03:00 UTC).
-- Arquivos prontos: `scripts/fix-rede-ipc/`.
+**Status: feito e publicado em 21/12/2026 ~03:20 UTC** (00:20 BRT). O usuário pediu "Corrigir os dois" e depois "Pode publicar".
+- Inventário publicado: **`5b017729`** (78 nós). Antes: `240cb35b`.
+- Cópia: `backups/n8n/IV-Inventario_5b017729_2026-12-21.json`.
+- **Desfazer:** republicar a `240cb35b`.
+- `get_workflow_versions_diff` 240cb35b → 5b017729 mostrou só o previsto: 3 nós novos, 6 IFs, o `motivo` de `Cota: Devolver à Fila`, o `Validador`, 10 conexões novas e 4 removidas.
+- Resultados dos testes: seção "Resultado dos testes" no fim.
 
 ## Problema 1: erro de rede ou DNS dá ⚠️ na hora (fato, testado)
 - **Testado:** C4 do `CTX-EXP-20261220-post-5a-production-tests`.
@@ -80,3 +82,34 @@ Usar `test_workflow` com os fixados de sempre (`pins_teste.py`). Para as etapas 
 ## Publicação
 - Seguir `AGENTS.md`: cópia antes e depois em `backups/n8n/`, registrar o id da versão nova e reconferir a produção.
 - **Desfazer:** republicar a `240cb35b`.
+
+## Resultado dos testes (21/12, 03:02–03:11 UTC)
+**No rascunho**, com `test_workflow` e os fixados de `scripts/fix-rede-ipc/pins_rascunho.py`:
+
+| Caso | id | Exec. | Resultado |
+|---|---|---|---|
+| DNS na busca da pasta, tentativas 0 | 0558 | 13961 | `espera`, tentativas 1, motivo "erro temporário (drive)…", sem ⚠️ e sem `Log Final` |
+| DNS na busca da planilha, tentativas 0 | 0559 | 13966 | `espera` (pelo `Planilha OK?`) |
+| DNS na pasta, tentativas 2 | 0560 | 13970 | ⚠️ `feito` (limite) |
+| Pasta inexistente | 0561 | 13974 | 📂, como antes |
+| `IPC236N10100448` em `serial-notebook` | 0562 | 13977 | `sn` `1PC236N10100448`, `serial_corrigido` true, ✅ M11W |
+| Regressão: serial novo / repetido | 0563 / 0564 | 13983 / 13985 | ✅ / 🔄 |
+
+**Numa cópia temporária** (`dYhNfyChmbdRXNIT`, arquivada). `Analisar imagem`, `Inserir na Planilha`, `Baixar Foto` e `Criar Planilha da Base` foram trocados por nós Code que lançam o erro escolhido em `teste_modo`.
+
+| Caso | id | Exec. | Resultado |
+|---|---|---|---|
+| DNS no Gemini | 0565 | 14009 | 4 esperas e devolução, motivo "(gemini)" |
+| Gravação 400 com "503" no serial (`TSTB10503X0566`) | 0566 | 14015 | ⚠️ direto, sem espera. O `corpo` com o serial não casa mais |
+| DNS na gravação | 0567 | 14016 | `espera`, "(gravação)" |
+| Download 503 / 404 | 0568 / 0569 | 14017 / 14018 | `espera` "(download)" / ⚠️ |
+| Cópia da planilha com DNS / 403 | 0570 / 0571 | 14021 / 14023 | `espera` "(cópia da planilha)" / ⚠️ |
+
+- As linhas que ficaram em `espera` (0558, 0559, 0565, 0567, 0568, 0570) foram fechadas com o caso `ok` e tentativas 1 (exec. 13990, 13992, 14029–14032).
+- Nenhuma execução error ou crashed.
+
+**Não testado:**
+- o texto real do erro do Gemini e do Evolution numa queda de rede (o erro foi simulado com mensagens no formato do n8n);
+- foto real com a versão nova;
+- foto real devolvida e liberada da `espera`;
+- a hipótese de que nenhum serial real comece com "IPC" (a base não foi consultada).

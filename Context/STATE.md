@@ -1,11 +1,11 @@
 # Project State
 
 Last updated: 2026-12-21
-Latest checkpoint: `checkpoints/CP-20261221-0300-5a-tests-and-handoff.md`
-Estado do n8n conferido em: 21/12/2026 ~00:00 BRT (03:00 UTC)
+Latest checkpoint: `checkpoints/CP-20261221-0330-network-fix-published.md`
+Estado do n8n conferido em: 21/12/2026 ~00:25 BRT (03:25 UTC)
 
-> **Passagem (21/12):** o usuário vai continuar em **outra conta do Claude, no mesmo computador**. Ler primeiro o checkpoint acima, seção "Passagem para outra conta".
-> **Trabalho em aberto:** o usuário pediu para corrigir o erro de rede/DNS e o serial IPC. A correção está pronta em `scripts/fix-rede-ipc/` e **não foi aplicada** (`CTX-PLN-20261221-network-errors-and-ipc`).
+> **Passagem (21/12):** o usuário vai continuar em **outra conta do Claude, no mesmo computador**. Ler a seção "Passagem para outra conta" de `checkpoints/CP-20261221-0300-5a-tests-and-handoff.md`.
+> **21/12 ~00:20 BRT:** a correção de rede/DNS e do serial IPC foi aplicada, testada e publicada (Inventário `5b017729`). Nenhuma foto real passou por ela ainda.
 
 ## Current objective
 - **Etapa 5a publicada e testada (20–21/12):** cota persistente devolve a foto à fila.
@@ -17,10 +17,12 @@ Estado do n8n conferido em: 21/12/2026 ~00:00 BRT (03:00 UTC)
 - **Produção (21/12):**
   - Roteador **`d1b7b216`**;
   - IV - Fila de Fotos **`fb592958`** (`6RywuICUu6fpKEFa`);
-  - IV - Inventário **`240cb35b`** (`ZPSEPiNXGXbLJ2FJ`);
+  - IV - Inventário **`5b017729`** (`ZPSEPiNXGXbLJ2FJ`), publicado em 21/12 ~03:20 UTC;
   - Config Grupos `0f9583bd`, Cofigs `2479a993`, Config Escolas `b6fcd732`.
   - Rascunho = publicada.
 - **Cota que persiste devolve a foto à fila** (status `espera`, até 2 vezes) → `CTX-FCT-20261220-quota-returns-to-queue`.
+- **Erro de rede ou DNS também devolve**, no Drive, na cópia da planilha, no download, no Gemini e na gravação. O serial IPC lido pelo Gemini vira 1PC → `CTX-PLN-20261221-network-errors-and-ipc`.
+- **Desfazer a correção de rede:** republicar o Inventário `240cb35b`.
 - **Desfazer a 5a:** republicar o Inventário `78fb0671` e depois a Fila `4f4c520a`.
 - **Desfazer a fila inteira:** republicar o Roteador `524ff89c` e despublicar a Fila.
 - 9 grupos: 6 com modelo fixo + IV - Tablet's / IV - Notebook's (modelo pelo serial; Notebook's também pela etiqueta) + IV - Educatron's (TV/CPU na aba TVs e Educatrons) → `CTX-FCT-20261216-serial-identification-groups`. Testado com fotos reais: TV, CPU, tablet T2040, Motion.
@@ -36,13 +38,13 @@ Estado do n8n conferido em: 21/12/2026 ~00:00 BRT (03:00 UTC)
 ## Not proven
 - Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
 - Etapa 5a com cota **real**, e foto real liberada de uma `espera`. O erro do Gemini e da gravação só foi simulado.
+- Inventário `5b017729` com foto real, e o texto real dos erros de rede (simulado nos testes).
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
 
 ## Broken / limited
-- **Erro de rede ou DNS dá ⚠️ na hora**, sem devolver à fila. Testado. Correção pronta e não aplicada: `CTX-PLN-20261221-network-errors-and-ipc`.
-- **Serial Multilaser lido como "IPC…"** dá ❓, com a linha sem modelo. Mesmo plano.
+- **Queda de rede maior que ~10 min ainda termina em ⚠️:** são 2 devoluções de 3–4 min cada.
 - **Depois de um reinício do servidor, o n8n pode ficar sem DNS externo** (20/12). Contorno: `docker restart` dos containers n8n e runners. Correção permanente no `daemon.json`, pendente com o usuário: `CTX-FCT-20261220-docker-dns-after-reboot`.
 - O Cofigs responde duas vezes quando o Evolution entrega o mesmo comando duas vezes.
 - Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga: ~300 MiB parado, ~275 MiB no pico de lote. Com a fila só 3 fotos ficam na memória por vez, e o webhook não traz mais a foto.
@@ -84,7 +86,7 @@ Nenhum.
 - Ideia para depois: legenda com padrão de emoji para STATUS/AVALIAÇÃO/etc. e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits` (usuário define a tabela de emojis e os campos)
 
 ## Next likely steps
-000. **Aplicar, testar e publicar a correção de rede/DNS + IPC** → `CTX-PLN-20261221-network-errors-and-ipc` e `scripts/fix-rede-ipc/README.md`. Próximo id de teste: `TESTE-CLAUDE-0558`.
+000. **Conferir as primeiras fotos reais na `5b017729`** (execuções sem erro, ✅ normais). Próximo id de teste: `TESTE-CLAUDE-0572`.
 00. **Etapa 5b** (o Roteador acorda o processador) e **5c** (gravação em lote) → `CTX-PLN-20261218-overload-protection`. Nós do Google no Cofigs e no Config: perguntar antes.
 0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos; depois, autenticação estável do Google.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.

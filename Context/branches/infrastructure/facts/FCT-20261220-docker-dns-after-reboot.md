@@ -49,5 +49,5 @@ revisit_at: null
 - **Como diagnosticar** sem acesso ao Docker: rodar no n8n um workflow temporário com Manual Trigger e um GET `https://www.googleapis.com/discovery/v1/apis?name=drive&fields=kind`. `EAI_AGAIN` significa DNS do container quebrado.
 
 ## Efeito no fluxo
-- Hoje, erro de DNS dá ⚠️ na hora (testado com erro simulado, 21/12).
-- Correção que devolve a foto à fila: `CTX-PLN-20261221-network-errors-and-ipc`.
+- **Desde a `5b017729` (21/12):** erro de DNS devolve a foto à fila, até 2 vezes, com 3–4 min de espera. Só depois disso dá ⚠️. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
+- Uma queda maior que ~10 min ainda termina em ⚠️. O `daemon.json` continua necessário.

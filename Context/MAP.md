@@ -47,7 +47,7 @@ Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
 - Por que só regras com > 10 casos e o Gemini só lê → `CTX-DEC-20261216-serial-rule-criteria`
 - Medir regras de novo na base: `scripts/serial-rules/`
 - Ideia: legenda com emojis e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits`
-- **Pendente:** erro de rede/DNS devolve à fila + serial IPC → `CTX-PLN-20261221-network-errors-and-ipc` (arquivos em `scripts/fix-rede-ipc/`)
+- Erro de rede/DNS devolve à fila + serial IPC (publicado 21/12, `5b017729`) → `CTX-PLN-20261221-network-errors-and-ipc` (arquivos em `scripts/fix-rede-ipc/`)
 
 ### google-workspace
 Path: `branches/google-workspace/` · Status: active · Tags: google-drive, google-sheets, gemini

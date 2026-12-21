@@ -68,3 +68,11 @@ Resultados com fotos reais da versão atual: `CTX-FCT-20261215-production-result
   - duas execuções da mesma foto ao mesmo tempo;
   - Educatron e Tablet's depois da 5a.
 - Ver `CTX-EXP-20261220-post-5a-production-tests`.
+
+## 21/12: correção de rede/DNS e IPC (`5b017729`)
+- **Testado no rascunho e numa cópia** (erro simulado), em Drive, Gemini, gravação, download e cópia da planilha:
+  - erro temporário devolve à fila;
+  - erro permanente dá ⚠️;
+  - na 3ª tentativa dá ⚠️;
+  - IPC→1PC.
+- **Não testado:** foto real com a versão nova; erro real de rede (o texto do erro foi simulado).

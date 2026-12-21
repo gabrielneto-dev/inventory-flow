@@ -67,5 +67,8 @@ revisit_at: null
 - Foto real devolvida e liberada. Não dá para montar o caso: a linha `feito` perde a `mensagem`.
 - Duas execuções da mesma foto ao mesmo tempo (vigia de 15 min).
 
-## Limitação conhecida
-- Erro de **rede ou DNS** não é tratado como temporário: dá ⚠️ na hora. Correção preparada e não aplicada: `CTX-PLN-20261221-network-errors-and-ipc`.
+## Atualização 21/12: erro de rede também devolve
+- Inventário **`5b017729`**, publicado em 21/12 ~03:20 UTC. Erro de rede ou DNS também conta como temporário, e a devolução passou a valer também para a busca no Drive, a cópia da planilha e o download.
+- O `motivo` da devolução mudou para "erro temporário (<etapa>): devolvida à fila (tentativa N)".
+- Ver `CTX-PLN-20261221-network-errors-and-ipc`.
+- **Desfazer só isso:** republicar a `240cb35b`.

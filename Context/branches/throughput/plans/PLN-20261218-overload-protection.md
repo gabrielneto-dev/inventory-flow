@@ -78,7 +78,7 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 
 ## Andamento (20–21/12)
 - **Etapa 5a feita e publicada** (Fila `fb592958`, Inventário `240cb35b`): a cota que persiste devolve a foto à fila, com status `espera`, até 2 vezes. Ver `CTX-FCT-20261220-quota-returns-to-queue`. Testes: `CTX-EXP-20261220-post-5a-production-tests`.
-- **Complemento preparado, não aplicado:** erro de rede ou DNS também devolve à fila, incluindo busca no Drive, cópia da planilha e download. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
+- **Complemento publicado em 21/12 (`5b017729`):** erro de rede ou DNS também devolve à fila, incluindo busca no Drive, cópia da planilha e download. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
 - **Faltam da etapa 5:**
   - **5b:** o Roteador acorda o processador, em vez de esperar a batida de 10 s. A vazão continua ~8,5 fotos/min.
   - **5c:** gravação em lote por planilha.
