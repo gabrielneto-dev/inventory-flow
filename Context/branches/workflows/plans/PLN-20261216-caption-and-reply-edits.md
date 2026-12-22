@@ -4,21 +4,23 @@ type: plan
 title: Legenda com emojis para preencher campos e resposta à foto para alterar a linha
 branch: workflows
 tags: [whatsapp, workflow, google-sheets, reactions]
-status: candidate
+status: superseded
 confidence: medium
 created_at: 2026-12-16
-updated_at: 2026-12-16
+updated_at: 2026-12-22
 source_ids: []
 related: [CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261214-reaction-emojis, CTX-FCT-20261216-serial-identification-groups, CTX-FCT-20261214-router-architecture]
 depends_on: []
 supersedes: null
-superseded_by: null
+superseded_by: CTX-FCT-20261222-caption-and-reply-format
 valid_from: null
 valid_until: null
 revisit_at: null
 ---
 
 # Legenda e resposta com padrão de emoji (pedido do usuário em 16/12, para depois)
+
+> **Implementado em 21–22/12.** O formato final é outro (duas bolinhas): ver `CTX-FCT-20261222-caption-and-reply-format`. Este plano fica como histórico.
 
 ## Ideia
 1. **Legenda na foto:** o técnico escreve na legenda da foto um padrão de emoji + texto para informar campos que hoje vêm da tarja ou ficam vazios: situação do equipamento (STATUS), avaliação técnica, descrição, observações etc.

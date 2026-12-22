@@ -1,0 +1,823 @@
+{
+ "success": true,
+ "versionId": "ada74e6b-0086-42c9-88c0-df054e7e0625",
+ "workflowId": "781Y5g5bWcdQYdA2",
+ "authors": "Gabriel Neto (via MCP)",
+ "name": "Edição por resposta à foto (com conferência da linha)",
+ "description": "Chamado pelo IV - Roteador quando alguém responde a uma foto com o padrão (🟢🟡⚫🔴🩷 status/avaliação, ✏️ descrição, 📝 observações). Acha a foto na ure - log fotos, acha a linha pelo serial, grava só as células pedidas (RAW), relê o serial e desfaz se uma foto nova empurrou a linha. Reage ✅/🤷/⚠️ na resposta e registra em ure - log edicoes. Testado em 21/12 (TESTE-CLAUDE-0580 a 0597). Desfazer: despublicar e republicar o Roteador d1b7b216.",
+ "createdAt": "2026-12-21T20:59:41.397Z",
+ "updatedAt": "2026-12-21T21:04:19.000Z",
+ "nodes": [
+  {
+   "id": "4e54b9ed-528c-4553-846e-10a0a1943e56",
+   "name": "Entrada",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "inputSource": "passthrough"
+   }
+  },
+  {
+   "id": "af7f3c8f-a4aa-4ff9-9cb0-f9ad8e78fd8f",
+   "name": "Ler Resposta",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// ===== PADRÃO DE LEGENDA / RESPOSTA (igual no IV - Inventário e no IV - Edição por Resposta) =====\n// Fonte única: scripts/legenda-resposta/padrao.js. Se mudar aqui, colar de novo nos dois workflows.\n// Cor (uma só): 🟢 Disponível/Bom · 🟡 Disponível/Desgaste natural · ⚫ Disponível/Mau uso\n//               🔴 Inservível/Mau uso · 🩷 Inservível/Desgaste natural\n// Campos: ✏️ texto → DESCRIÇÃO · 📝 texto → OBSERVAÇÕES\n// Texto sem emoji: na legenda vai para DESCRIÇÃO; na resposta é ignorado (conversa comum não mexe na planilha).\nconst PADRAO_CORES = {\n  '🟢': { status: 'Disponível', avaliacao: 'Bom' },\n  '🟡': { status: 'Disponível', avaliacao: 'Desgaste natural' },\n  '⚫': { status: 'Disponível', avaliacao: 'Mau uso' },\n  '🔴': { status: 'Inservível', avaliacao: 'Mau uso' },\n  '🩷': { status: 'Inservível', avaliacao: 'Desgaste natural' }\n};\nconst PADRAO_RE_COR = /🟢|🟡|⚫|🔴|🩷/gu;\n// Outras bolinhas e corações não valem como cor: saem do texto e mandam a foto para revisão (👀).\n// Ex.: ❤️ no lugar de 🔴, ou 💗 em teclado antigo sem 🩷 (Unicode 15).\nconst PADRAO_RE_OUTRA_COR = /🟠|🟣|🟤|🔵|⚪|❤|🧡|💛|💚|💙|💜|🤎|🖤|🤍|🩵|🩶|💗|💖|💓|💕|💞/gu;\nconst PADRAO_CAMPOS = { '✏': 'descricao', '📝': 'observacoes' };\nconst PADRAO_MAX = 500;\nconst padraoLimpar = (s) => String(s ?? '')\n  .replace(/\\s+/g, ' ')\n  .trim()\n  .replace(/^[:=\\-–—]+\\s*/, '')\n  .trim()\n  .slice(0, PADRAO_MAX);\nfunction lerPadrao(texto, aceitarLivre) {\n  // ✏️ chega como ✏ + seletor de variação (U+FE0F); ⚫ às vezes também.\n  const t = String(texto ?? '').replace(/\\uFE0F/g, '');\n  const cores = [...new Set(t.match(PADRAO_RE_COR) || [])];\n  const outras = [...new Set(t.match(PADRAO_RE_OUTRA_COR) || [])];\n  const partes = t.replace(PADRAO_RE_COR, ' ').replace(PADRAO_RE_OUTRA_COR, ' ').split(/(✏|📝)/u);\n  const campos = {};\n  for (let i = 1; i < partes.length; i += 2) {\n    const chave = PADRAO_CAMPOS[partes[i]];\n    const valor = padraoLimpar(partes[i + 1]);\n    if (valor) campos[chave] = campos[chave] ? campos[chave] + ' | ' + valor : valor;\n  }\n  const livre = padraoLimpar(partes[0]);\n  if (aceitarLivre && livre) campos.descricao = campos.descricao ? livre + ' | ' + campos.descricao : livre;\n  const conflito = cores.length > 1;\n  const cor = cores.length === 1 ? { emoji: cores[0], ...PADRAO_CORES[cores[0]] } : null;\n  return {\n    tem_padrao: cores.length > 0 || Object.keys(campos).length > 0,\n    cor,\n    conflito,\n    cores: cores.join(''),\n    outras_cores: outras.join(''),\n    descricao: campos.descricao ?? null,\n    observacoes: campos.observacoes ?? null\n  };\n}\n// ===== FIM DO PADRÃO =====\n\nconst e = $input.first().json;\nconst p = lerPadrao(e.texto, false);   // na resposta, texto sem emoji é conversa: ignorado\nif (!p.tem_padrao || !e.citado_id || !e.msg_id) return [];\nif (e.citado_imagem === false) return [];   // respondeu a um texto, não a uma foto\nreturn [{ json: { ...e, padrao: p } }];\n"
+   }
+  },
+  {
+   "id": "b10da0f6-de67-4e39-a7ee-324db651e0c1",
+   "name": "Buscar Foto",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "VWfeiQRe5tdrCzvx"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "msg_id",
+       "condition": "eq",
+       "keyValue": "={{ $json.citado_id }}"
+      }
+     ]
+    },
+    "returnAll": false,
+    "limit": 1
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "fc7be818-3284-4d8b-96e7-ab917c1185be",
+   "name": "Achar Foto",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "jsCode": "\nconst r = $input.first().json || {};\nconst COM_LINHA = ['✅', '👀', '❓', '🔄'];   // reações em que a foto tem linha na planilha\nconst nao = (motivo) => [{ json: { acao: 'reagir', emoji: '🤷', motivo } }];\nif (!r.msg_id) return nao('foto não encontrada no registro');\nconst resp = (() => { try { return $('Ler Resposta').first().json; } catch (e) { return {}; } })();\n// Depois que o Inventário termina, \"grupo\" no registro vira o NOME do grupo; só dá para comparar enquanto ainda é o id (…@g.us).\n// O WhatsApp só deixa citar mensagem do mesmo chat, então isto é uma trava extra, não a principal.\nconst ehJid = (g) => /@g\\.us$/.test(String(g || ''));\nif (ehJid(r.grupo) && ehJid(resp.grupo) && r.grupo !== resp.grupo) return nao('foto é de outro grupo');\nif (r.status !== 'feito') return nao('foto ainda não terminou (' + (r.status || 'sem status') + ')');\nif (!COM_LINHA.includes(r.emoji)) return nao('foto sem linha na planilha (' + (r.emoji || '?') + ')');\nif (!r.doc_id || !r.serial || !r.aba) return nao('registro da foto incompleto');\nreturn [{ json: { acao: 'ler', doc_id: r.doc_id, aba: r.aba, serial: r.serial, cie: r.cie || null, foto_emoji: r.emoji } }];\n"
+   }
+  },
+  {
+   "id": "b3c8beba-b084-4e46-9f72-2cff65052a12",
+   "name": "Achou Foto?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.acao === 'ler' }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "5f89de24-66a6-4884-92a6-214a04bd5982",
+   "name": "Ler Planilha",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1100,
+    200
+   ],
+   "parameters": {
+    "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $json.doc_id }}/values:batchGet?majorDimension=COLUMNS{{ (() => { const tv = $json.aba === 'TVs e Educatrons'; const q = \"'\" + $json.aba.replace(/'/g, \"''\") + \"'!\"; return ['A1:U1', tv ? 'F:F' : 'H:H'].concat(tv ? ['G:G', 'H:H', 'I:I', 'O:O'] : ['J:J', 'K:K', 'L:L', 'R:R']).map(r => '&ranges=' + encodeURIComponent(q + r)).join(''); })() }}",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "options": {
+     "timeout": 30000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "eS7leobUGsFweJmh",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "id": "7ca1353b-dccf-4e01-a8dc-0c0074cfa9b5",
+   "name": "Montar Edição",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    200
+   ],
+   "parameters": {
+    "jsCode": "\nconst h = $input.first().json;\nconst a = $('Achar Foto').first().json;\nconst p = $('Ler Resposta').first().json.padrao;\nconst reagir = (emoji, motivo, extra) => [{ json: Object.assign({ acao: 'reagir', emoji, motivo }, extra || {}) }];\nif (h.error) return reagir('⚠️', 'leitura: ' + String(typeof h.error === 'string' ? h.error : (h.error.message || JSON.stringify(h.error))).slice(0, 150));\nconst tv = a.aba === 'TVs e Educatrons';\nconst COL = tv\n  ? { serial: 'F', status: 'G', avaliacao: 'H', descricao: 'I', observacoes: 'O' }\n  : { serial: 'H', status: 'J', avaliacao: 'K', descricao: 'L', observacoes: 'R' };\nconst PREFIXO = { serial: 'NUMERO DE SERIE', status: 'STATUS', avaliacao: 'AVALIA', descricao: 'DESCRI', observacoes: 'OBSERVA' };\nconst norm = (s) => String(s ?? '').trim().toUpperCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nconst vr = h.valueRanges || [];\nconst cab = ((vr[0] && vr[0].values) || []).map(c => (c && c[0]) || '');\nconst letra = (L) => L.charCodeAt(0) - 65;\nfor (const k of Object.keys(COL)) {\n  if (!norm(cab[letra(COL[k])]).startsWith(PREFIXO[k])) return reagir('⚠️', 'colunas da planilha mudaram (' + COL[k] + ': \"' + String(cab[letra(COL[k])] || '') + '\")');\n}\nconst col = ((vr[1] && vr[1].values) || [])[0] || [];\nconst alvo = norm(a.serial);\nconst linhas = [];\ncol.forEach((x, i) => { if (i > 0 && norm(x) === alvo) linhas.push(i + 1); });\nif (linhas.length === 0) return reagir('🤷', 'serial não está na planilha');\nif (linhas.length > 1) return reagir('👀', 'serial repetido na planilha (linhas ' + linhas.join(', ') + '): nada alterado');\nconst linha = linhas[0];\nconst aba = \"'\" + a.aba.replace(/'/g, \"''\") + \"'!\";\nconst campos = {};\nif (p.cor) { campos.status = p.cor.status; campos.avaliacao = p.cor.avaliacao; }\nif (tv) {\n  // TVs e Educatrons: DESCRIÇÃO diz se é TV ou CPU; o texto vai para OBSERVAÇÕES (igual à legenda).\n  const obs = [p.descricao, p.observacoes].filter(Boolean).join(' | ');\n  if (obs) campos.observacoes = obs;\n} else {\n  if (p.descricao) campos.descricao = p.descricao;\n  if (p.observacoes) campos.observacoes = p.observacoes;\n}\nif (Object.keys(campos).length === 0) return reagir('👀', 'cores diferentes na resposta (' + p.cores + '): nada alterado');\nconst data = Object.entries(campos).map(([k, v]) => ({ range: aba + COL[k] + linha, values: [[v]] }));\nreturn [{ json: {\n  acao: 'gravar',\n  emoji: p.conflito ? '👀' : '✅',\n  motivo: p.conflito ? 'cores diferentes na resposta (' + p.cores + '): cor não alterada' : '',\n  linha,\n  campos,\n  corpo: { valueInputOption: 'RAW', data }\n} }];\n"
+   }
+  },
+  {
+   "id": "4dc3232a-55bc-4a02-a772-6f332f208dae",
+   "name": "Gravar?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1540,
+    200
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.acao === 'gravar' }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "05165ee8-1b11-4cb7-a585-eb5f028168dd",
+   "name": "Gravar Edição",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1760,
+    100
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Achar Foto').first().json.doc_id }}/values:batchUpdate",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.corpo) }}",
+    "options": {
+     "timeout": 30000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "eS7leobUGsFweJmh",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "id": "34942d5e-add7-421b-9aec-3de9cbfaf7ef",
+   "name": "Conferir Gravação",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1980,
+    100
+   ],
+   "parameters": {
+    "jsCode": "\nconst r = $input.first().json;\nconst m = $('Montar Edição').first().json;\nif (r.error || !r.totalUpdatedCells) {\n  const e = r.error ? (typeof r.error === 'string' ? r.error : (r.error.message || JSON.stringify(r.error))) : 'resposta sem células gravadas';\n  return [{ json: { acao: 'reagir', emoji: '⚠️', motivo: 'gravação: ' + String(e).slice(0, 150), linha: m.linha, campos: m.campos } }];\n}\nreturn [{ json: { acao: 'feito', emoji: m.emoji, motivo: m.motivo, linha: m.linha, campos: m.campos, celulas: r.totalUpdatedCells } }];\n"
+   }
+  },
+  {
+   "id": "3098fa88-0997-4148-af48-9bf265635665",
+   "name": "Resultado",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2200,
+    300
+   ],
+   "parameters": {
+    "jsCode": "return [{ json: $input.first().json }];"
+   }
+  },
+  {
+   "id": "3b8e6747-fd97-460d-b58f-ed6416650f0c",
+   "name": "Reagir",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2420,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://evolution-api:8080/message/sendReaction/{{ encodeURIComponent($('Ler Resposta').first().json.instance) }}",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ key: { remoteJid: $('Ler Resposta').first().json.grupo, fromMe: false, id: $('Ler Resposta').first().json.msg_id, participant: $('Ler Resposta').first().json.participant }, reaction: $json.emoji }) }}",
+    "options": {
+     "timeout": 10000
+    }
+   },
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "vPpkHJMrNH2F463g",
+     "name": "Evolution API"
+    }
+   }
+  },
+  {
+   "id": "bbe81f73-a1ca-4e91-a7fb-d6740a3a080f",
+   "name": "Dados do Log",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2640,
+    300
+   ],
+   "parameters": {
+    "jsCode": "\nconst tryGet = (f) => { try { return f(); } catch (e) { return null; } };\nconst e = $('Ler Resposta').first().json;\nconst ran = (n) => tryGet(() => $(n).isExecuted) === true;\nconst a = ran('Achar Foto') ? (tryGet(() => $('Achar Foto').first().json) || {}) : {};\nconst fim = tryGet(() => $('Resultado').first().json) || {};\nconst reacao = $input.first().json || {};\nlet motivo = String(fim.motivo || '');\nif (reacao.error) motivo = (motivo ? motivo + ' | ' : '') + 'reação não enviada';\nreturn [{ json: {\n  msg_id: e.msg_id,\n  foto_msg_id: e.citado_id,\n  grupo: e.grupo,\n  serial: a.serial || null,\n  doc_id: a.doc_id || null,\n  aba: a.aba || null,\n  linha: fim.linha || null,\n  campos: fim.campos ? JSON.stringify(fim.campos) : '',\n  emoji: fim.emoji || '?',\n  motivo: motivo.slice(0, 250),\n  execucao: String($execution.id),\n  criado_em: new Date().toISOString()\n} }];\n"
+   }
+  },
+  {
+   "id": "5d17fd43-d990-4ae3-953a-79d674376757",
+   "name": "Log Edição",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2860,
+    300
+   ],
+   "parameters": {
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "vUtAfU9R0tn7AYZB"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "msg_id",
+       "displayName": "msg_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "foto_msg_id",
+       "displayName": "foto_msg_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "grupo",
+       "displayName": "grupo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "serial",
+       "displayName": "serial",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "doc_id",
+       "displayName": "doc_id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "aba",
+       "displayName": "aba",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "linha",
+       "displayName": "linha",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number"
+      },
+      {
+       "id": "campos",
+       "displayName": "campos",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "emoji",
+       "displayName": "emoji",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "motivo",
+       "displayName": "motivo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "execucao",
+       "displayName": "execucao",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "criado_em",
+       "displayName": "criado_em",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime"
+      }
+     ],
+     "value": {
+      "msg_id": "={{ $json.msg_id }}",
+      "foto_msg_id": "={{ $json.foto_msg_id }}",
+      "grupo": "={{ $json.grupo }}",
+      "serial": "={{ $json.serial }}",
+      "doc_id": "={{ $json.doc_id }}",
+      "aba": "={{ $json.aba }}",
+      "linha": "={{ $json.linha }}",
+      "campos": "={{ $json.campos }}",
+      "emoji": "={{ $json.emoji }}",
+      "motivo": "={{ $json.motivo }}",
+      "execucao": "={{ $json.execucao }}",
+      "criado_em": "={{ $json.criado_em }}"
+     }
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "2f17b085-3959-4ad7-9f7b-025819ee2aac",
+   "name": "Gravou?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2200,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.acao === 'feito' }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "c360a8c8-5a02-4357-92c0-81e6c6bfde24",
+   "name": "Reler Linha",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    2420,
+    -100
+   ],
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "options": {
+     "timeout": 30000
+    },
+    "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Achar Foto').first().json.doc_id }}/values/{{ encodeURIComponent(\"'\" + $('Achar Foto').first().json.aba.replace(/'/g, \"''\") + \"'!\" + ($('Achar Foto').first().json.aba === 'TVs e Educatrons' ? 'F' : 'H') + $json.linha) }}"
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "eS7leobUGsFweJmh",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "id": "d9dc68c0-3530-4ae4-9f5a-2c483cfe8ecf",
+   "name": "Conferir Linha",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2640,
+    -100
+   ],
+   "parameters": {
+    "jsCode": "\nconst r = $input.first().json;\nconst g = $('Conferir Gravação').first().json;\nconst a = $('Achar Foto').first().json;\nconst h = $('Ler Planilha').first().json;\nconst norm = (s) => String(s ?? '').trim().toUpperCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\nif (r.error) return [{ json: { ...g, acao: 'feito', motivo: [g.motivo, 'não deu para reler a linha depois de gravar'].filter(Boolean).join(' | ') } }];\nconst atual = norm(((r.values || [])[0] || [])[0]);\nif (atual === norm(a.serial)) return [{ json: g }];\nconst vr = h.valueRanges || [];\nconst coluna = (i) => ((vr[i] && vr[i].values) || [])[0] || [];\nconst seriais = coluna(1);\nconst IDX = { status: 2, avaliacao: 3, descricao: 4, observacoes: 5 };\nconst antes = [];\nseriais.forEach((x, i) => { if (i > 0 && atual && norm(x) === atual) antes.push(i); });\nconst base = 'a planilha mudou durante a edição (linha ' + g.linha + ' agora é ' + (atual || 'vazia') + ')';\nif (antes.length !== 1) return [{ json: { acao: 'reagir', emoji: '⚠️', motivo: base + ': NÃO deu para desfazer, conferir a linha', linha: g.linha, campos: g.campos } }];\nconst tv = a.aba === 'TVs e Educatrons';\nconst COL = tv ? { status: 'G', avaliacao: 'H', descricao: 'I', observacoes: 'O' } : { status: 'J', avaliacao: 'K', descricao: 'L', observacoes: 'R' };\nconst aba = \"'\" + a.aba.replace(/'/g, \"''\") + \"'!\";\nconst data = Object.keys(g.campos || {}).map(k => ({ range: aba + COL[k] + g.linha, values: [[coluna(IDX[k])[antes[0]] ?? '']] }));\nreturn [{ json: { acao: 'desfazer', motivo: base, linha: g.linha, campos: g.campos, corpo: { valueInputOption: 'RAW', data } } }];\n"
+   }
+  },
+  {
+   "id": "58122110-7129-4fb8-82a9-4551cfeaf9c0",
+   "name": "Desfazer?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    2860,
+    -100
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $json.acao === 'desfazer' }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "a0c964b5-f074-4752-8fe0-07c9b165682f",
+   "name": "Desfazer",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    3080,
+    -200
+   ],
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "options": {
+     "timeout": 30000
+    },
+    "method": "POST",
+    "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $('Achar Foto').first().json.doc_id }}/values:batchUpdate",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json.corpo) }}"
+   },
+   "onError": "continueRegularOutput",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 3000,
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "eS7leobUGsFweJmh",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "id": "61fc6eb9-dfbf-48d7-8aa7-deb6f69b685d",
+   "name": "Depois de Desfazer",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    3300,
+    -200
+   ],
+   "parameters": {
+    "jsCode": "\nconst r = $input.first().json;\nconst d = $('Conferir Linha').first().json;\nconst ok = !r.error && !!r.totalUpdatedCells;\nreturn [{ json: { acao: 'reagir', emoji: '⚠️', motivo: d.motivo + (ok ? ': desfeito, mande a resposta de novo' : ': FALHOU ao desfazer, conferir a linha'), linha: d.linha, campos: d.campos } }];\n"
+   }
+  }
+ ],
+ "connections": {
+  "Entrada": {
+   "main": [
+    [
+     {
+      "node": "Ler Resposta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ler Resposta": {
+   "main": [
+    [
+     {
+      "node": "Buscar Foto",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Buscar Foto": {
+   "main": [
+    [
+     {
+      "node": "Achar Foto",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Achar Foto": {
+   "main": [
+    [
+     {
+      "node": "Achou Foto?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Achou Foto?": {
+   "main": [
+    [
+     {
+      "node": "Ler Planilha",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ler Planilha": {
+   "main": [
+    [
+     {
+      "node": "Montar Edição",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Montar Edição": {
+   "main": [
+    [
+     {
+      "node": "Gravar?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gravar?": {
+   "main": [
+    [
+     {
+      "node": "Gravar Edição",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gravar Edição": {
+   "main": [
+    [
+     {
+      "node": "Conferir Gravação",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Resultado": {
+   "main": [
+    [
+     {
+      "node": "Reagir",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reagir": {
+   "main": [
+    [
+     {
+      "node": "Dados do Log",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Dados do Log": {
+   "main": [
+    [
+     {
+      "node": "Log Edição",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Conferir Gravação": {
+   "main": [
+    [
+     {
+      "node": "Gravou?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gravou?": {
+   "main": [
+    [
+     {
+      "node": "Reler Linha",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reler Linha": {
+   "main": [
+    [
+     {
+      "node": "Conferir Linha",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Conferir Linha": {
+   "main": [
+    [
+     {
+      "node": "Desfazer?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Desfazer?": {
+   "main": [
+    [
+     {
+      "node": "Desfazer",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Desfazer": {
+   "main": [
+    [
+     {
+      "node": "Depois de Desfazer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Depois de Desfazer": {
+   "main": [
+    [
+     {
+      "node": "Resultado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "nodeGroups": []
+}

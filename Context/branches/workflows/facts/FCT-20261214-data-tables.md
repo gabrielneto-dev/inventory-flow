@@ -7,7 +7,7 @@ tags: [n8n, data-table, config-state]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-19
+updated_at: 2026-12-22
 source_ids: [CTX-SRC-20261214-handoff-iv]
 related: [CTX-NTE-20261214-unused-photo-queue-table]
 ---
@@ -21,6 +21,8 @@ related: [CTX-NTE-20261214-unused-photo-queue-table]
 | ure - escolas | `uqdsRcvmqRGW1MKN` | Cadastro de escolas |
 | ure - log fotos | `VWfeiQRe5tdrCzvx` | **Fila e registro de cada foto** (desde 19/12): ver `CTX-FCT-20261219-own-queue-live` |
 | ure - fila fotos | `rDrNm1asbEYRjvYs` | **Sem uso** (sobra da fila manual removida) |
+| ure - log edicoes | `vUtAfU9R0tn7AYZB` | Uma linha por resposta à foto (desde 21/12): `CTX-FCT-20261222-caption-and-reply-format` |
+| ure - alerta credenciais | `2k4CbUFoPGWIdk2d` | Estado do alerta de credenciais (desde 21/12): `CTX-FCT-20261221-credential-alert` |
 
 Credencial HTTP do Evolution no n8n: "Evolution API", id `vPpkHJMrNH2F463g` (só o id; o valor nunca vai para `Context/`).
 

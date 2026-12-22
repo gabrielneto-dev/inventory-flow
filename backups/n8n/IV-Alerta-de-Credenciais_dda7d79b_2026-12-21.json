@@ -1,0 +1,470 @@
+{
+ "success": true,
+ "versionId": "dda7d79b-dff0-44d2-a13c-562ddf31d8b7",
+ "workflowId": "SlC9xfeyhO7m2drq",
+ "authors": "Gabriel Neto (via MCP)",
+ "name": "Alerta de credenciais a cada 15 min",
+ "description": "Testa Drive, Sheets, Sheets Trigger e Gemini com chamadas leves. Acesso recusado avisa no Configs na 1ª falha; rede/limite/outro na 2ª seguida. Repete no máximo a cada 6 h; avisa quando volta. Estado em ure - alerta credenciais. Testado em 21/12 (20417, 20425, 20428, 20430, 20508). Desfazer: despublicar.",
+ "createdAt": "2026-12-21T21:01:29.350Z",
+ "updatedAt": "2026-12-21T21:04:54.000Z",
+ "nodes": [
+  {
+   "id": "9b65d02e-a540-4dc5-a3b8-f75f9ef0e04f",
+   "name": "A cada 15 min",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    300
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 15
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "37764eda-d28d-49af-8c3f-730e6dfbba6c",
+   "name": "Testar Drive",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    220,
+    300
+   ],
+   "parameters": {
+    "url": "https://www.googleapis.com/drive/v3/files/1ysRQMcq8R-ow_j6JhNoLWGy28Qd3b-DF?fields=id&supportsAllDrives=true",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleDriveOAuth2Api",
+    "options": {
+     "timeout": 20000
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "googleDriveOAuth2Api": {
+     "id": "wxDFQewWuW3oyiu8",
+     "name": "Drive"
+    }
+   }
+  },
+  {
+   "id": "f7c6b9e5-eadb-4278-a44f-1c5e713e4644",
+   "name": "Testar Sheets",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    300
+   ],
+   "parameters": {
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s?fields=spreadsheetId",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "options": {
+     "timeout": 20000
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "eS7leobUGsFweJmh",
+     "name": "Google Sheets account"
+    }
+   }
+  },
+  {
+   "id": "580b309b-7a7a-4368-b53d-cb1cc952d571",
+   "name": "Testar Sheets Trigger",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    660,
+    300
+   ],
+   "parameters": {
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1h4V1rv2BOLNsGKVVvOVTTXp0sarLlV5v-4PuyAN0o0s?fields=spreadsheetId",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsTriggerOAuth2Api",
+    "options": {
+     "timeout": 20000
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "googleSheetsTriggerOAuth2Api": {
+     "id": "ttyKUwvt6tKLwgqV",
+     "name": "Sheets Trigger"
+    }
+   }
+  },
+  {
+   "id": "bbff950c-ba85-4f8d-ba75-ee8073730afb",
+   "name": "Testar Gemini",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    880,
+    300
+   ],
+   "parameters": {
+    "url": "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googlePalmApi",
+    "options": {
+     "timeout": 20000
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "googlePalmApi": {
+     "id": "Jgq05YGxLMuNA13K",
+     "name": "LLM"
+    }
+   }
+  },
+  {
+   "id": "ad4a3c59-b10b-469d-98f9-dcdf9ccac025",
+   "name": "Buscar Estado",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    1100,
+    300
+   ],
+   "parameters": {
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "2k4CbUFoPGWIdk2d"
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "46b12eed-0c78-409c-b488-806552a21072",
+   "name": "Avaliar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    300
+   ],
+   "parameters": {
+    "jsCode": "const CREDENCIAIS = [\n  { chave: 'drive', nome: 'Google Drive', no: 'Testar Drive' },\n  { chave: 'sheets', nome: 'Google Sheets', no: 'Testar Sheets' },\n  { chave: 'sheets_trigger', nome: 'Google Sheets (gatilho)', no: 'Testar Sheets Trigger' },\n  { chave: 'gemini', nome: 'Gemini (leitura das fotos)', no: 'Testar Gemini' }\n];\n\nconst SEIS_HORAS = 6 * 60 * 60 * 1000;\nconst LIMITE = { auth: 1, rede: 2, temp: 2, outro: 2 };   // falhas seguidas até avisar\nconst DESCRICAO = {\n  auth: 'acesso recusado: a credencial precisa ser reconectada no n8n',\n  rede: 'sem conexão com o Google',\n  temp: 'o Google está recusando por limite ou instabilidade',\n  outro: 'erro inesperado ao testar'\n};\n\nfunction classificar(erro) {\n  const t = [erro?.message, erro?.description, erro?.code, erro?.status]\n    .filter(v => v !== undefined && v !== null).map(String).join(' ');\n  const TEMP = /rate.?limit|limit exceeded|quota|RESOURCE_EXHAUSTED|backendError|UNAVAILABLE/i;\n  const AUTH = /UNAUTHENTICATED|invalid authentication|access token|invalid_grant|invalid_client|unauthori[sz]ed|expired or revoked|token.*(expired|revoked)|API key not valid|API_KEY_INVALID|PERMISSION_DENIED|authorization failed|check your credentials|credentials? (are|is) (not valid|invalid)/i;\n  // O nó HTTP do n8n devolve o código em status (AxiosError) ou httpCode (NodeApiError). Ele vale mais que o texto.\n  // status pode vir em texto (\"UNAUTHENTICATED\", formato da API do Google): aí vale o código numérico de outro campo (code, httpCode).\n  const num = (v) => { const n = Number(v); return Number.isInteger(n) && n >= 100 && n <= 599 ? n : 0; };\n  const http = num(erro?.status) || num(erro?.httpCode) || num(erro?.statusCode) || num(erro?.code);\n  if (http) {\n    if (http === 429 || http >= 500) return 'temp';\n    if (http === 401) return 'auth';\n    if (http === 403) return TEMP.test(t) ? 'temp' : 'auth';\n    return AUTH.test(t) ? 'auth' : 'outro';\n  }\n  if (/EAI_AGAIN|ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ECONNABORTED|getaddrinfo|DNS|timeout|timed out|socket hang up|network/i.test(t)) return 'rede';\n  if (TEMP.test(t)) return 'temp';\n  if (AUTH.test(t)) return 'auth';\n  return 'outro';\n}\n\nfunction resultado(no) {\n  let j;\n  try { j = $(no).first().json; } catch (e) { return { ok: false, tipo: 'outro', detalhe: 'teste não rodou' }; }\n  if (j && j.error) return { ok: false, tipo: classificar(j.error), detalhe: String(j.error.message ?? j.error.description ?? 'erro').slice(0, 200) };\n  if (!j || Object.keys(j).length === 0) return { ok: false, tipo: 'outro', detalhe: 'resposta vazia' };\n  return { ok: true, tipo: 'ok', detalhe: '' };\n}\n\n// Sem o estado salvo não dá para saber o que já foi avisado: não avisa nem grava (evita aviso a cada 15 min).\nif ($('Buscar Estado').all().some(i => i.json && i.json.error)) return [];\n\nconst salvos = {};\nfor (const it of $('Buscar Estado').all()) if (it.json && it.json.credencial) salvos[it.json.credencial] = it.json;\n\nconst agora = $now.toUTC().toISO();\nconst agoraMs = Date.parse(agora);\nconst linhas = [], problemas = [], voltaram = [];\nfor (const c of CREDENCIAIS) {\n  const r = resultado(c.no);\n  const ant = salvos[c.chave] ?? { estado: 'ok', falhas: 0, alertado: false, alertado_em: null };\n  const antAlertado = ant.alertado === true || ant.alertado === 'true';\n  const antAlertadoEm = ant.alertado_em ?? null;\n  if (r.ok) {\n    if (antAlertado) voltaram.push(c.nome);\n    linhas.push({ credencial: c.chave, estado: 'ok', falhas: 0, alertado: false, alertado_em: antAlertadoEm, detalhe: '', conferido_em: agora,\n      ant_alertado: antAlertado, ant_alertado_em: antAlertadoEm });\n    continue;\n  }\n  const falhas = (Number(ant.falhas) || 0) + 1;\n  const passou = !antAlertadoEm || (agoraMs - Date.parse(antAlertadoEm)) >= SEIS_HORAS;\n  const avisar = falhas >= LIMITE[r.tipo] && (!antAlertado || passou);\n  if (avisar) problemas.push('• *' + c.nome + '*: ' + DESCRICAO[r.tipo] + (falhas > 1 ? ' (' + falhas + ' testes seguidos)' : ''));\n  linhas.push({ credencial: c.chave, estado: r.tipo, falhas, alertado: avisar ? true : antAlertado, alertado_em: avisar ? agora : antAlertadoEm,\n    detalhe: r.detalhe, conferido_em: agora, ant_alertado: antAlertado, ant_alertado_em: antAlertadoEm });\n}\n\nconst partes = [];\nif (problemas.length) partes.push('*⚠️ CREDENCIAL COM PROBLEMA*\\n' + problemas.join('\\n') + '\\n\\nAs fotos podem ficar sem gravar até resolver. Avise o responsável.');\nif (voltaram.length) partes.push('*✅ CREDENCIAL VOLTOU A FUNCIONAR*\\n' + voltaram.map(n => '• ' + n).join('\\n'));\nreturn [{ json: { texto: partes.join('\\n\\n'), linhas } }];\n"
+   }
+  },
+  {
+   "id": "e63bead3-fe3c-496f-9156-1ffd58b3afc9",
+   "name": "Tem Aviso?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1540,
+    300
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ !!$json.texto }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "32341c18-2db9-43be-8993-91c302f26355",
+   "name": "Enviar Aviso",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1760,
+    200
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "=http://evolution-api:8080/message/sendText/N%C3%BAmero%20Teste",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ number: '120363412851426199@g.us', text: $json.texto }) }}",
+    "options": {
+     "timeout": 15000
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 5000,
+   "onError": "continueRegularOutput",
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "vPpkHJMrNH2F463g",
+     "name": "Evolution API"
+    }
+   }
+  },
+  {
+   "id": "c88a24a3-d0ec-414a-b5d1-90909f1fecd4",
+   "name": "Linhas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1980,
+    300
+   ],
+   "parameters": {
+    "jsCode": "\nconst a = $('Avaliar').first().json;\nlet enviou = true;\nif (a.texto) {\n  try {\n    const r = $('Enviar Aviso').first().json;\n    enviou = !!r && !r.error && Object.keys(r).length > 0;\n  } catch (e) { enviou = false; }\n}\nreturn a.linhas.map(l => {\n  const { ant_alertado, ant_alertado_em, ...linha } = l;\n  if (enviou) return { json: linha };\n  return { json: { ...linha, alertado: ant_alertado, alertado_em: ant_alertado_em } };\n});\n"
+   }
+  },
+  {
+   "id": "50e4ebe0-2262-4779-b318-7da83077d643",
+   "name": "Salvar Estado",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    2200,
+    300
+   ],
+   "parameters": {
+    "operation": "upsert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "2k4CbUFoPGWIdk2d"
+    },
+    "filters": {
+     "conditions": [
+      {
+       "condition": "eq",
+       "keyName": "credencial",
+       "keyValue": "={{ $json.credencial }}"
+      }
+     ]
+    },
+    "matchType": "allConditions",
+    "columns": {
+     "mappingMode": "defineBelow",
+     "matchingColumns": [],
+     "schema": [
+      {
+       "id": "credencial",
+       "displayName": "credencial",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "estado",
+       "displayName": "estado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "falhas",
+       "displayName": "falhas",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number"
+      },
+      {
+       "id": "alertado",
+       "displayName": "alertado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "boolean"
+      },
+      {
+       "id": "alertado_em",
+       "displayName": "alertado_em",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime"
+      },
+      {
+       "id": "detalhe",
+       "displayName": "detalhe",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string"
+      },
+      {
+       "id": "conferido_em",
+       "displayName": "conferido_em",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "dateTime"
+      }
+     ],
+     "value": {
+      "credencial": "={{ $json.credencial }}",
+      "estado": "={{ $json.estado }}",
+      "falhas": "={{ $json.falhas }}",
+      "alertado": "={{ $json.alertado }}",
+      "alertado_em": "={{ $json.alertado_em }}",
+      "detalhe": "={{ $json.detalhe }}",
+      "conferido_em": "={{ $json.conferido_em }}"
+     }
+    },
+    "options": {}
+   },
+   "onError": "continueRegularOutput"
+  }
+ ],
+ "connections": {
+  "A cada 15 min": {
+   "main": [
+    [
+     {
+      "node": "Testar Drive",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Testar Drive": {
+   "main": [
+    [
+     {
+      "node": "Testar Sheets",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Testar Sheets": {
+   "main": [
+    [
+     {
+      "node": "Testar Sheets Trigger",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Testar Sheets Trigger": {
+   "main": [
+    [
+     {
+      "node": "Testar Gemini",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Testar Gemini": {
+   "main": [
+    [
+     {
+      "node": "Buscar Estado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Buscar Estado": {
+   "main": [
+    [
+     {
+      "node": "Avaliar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Avaliar": {
+   "main": [
+    [
+     {
+      "node": "Tem Aviso?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Tem Aviso?": {
+   "main": [
+    [
+     {
+      "node": "Enviar Aviso",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Linhas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Enviar Aviso": {
+   "main": [
+    [
+     {
+      "node": "Linhas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Linhas": {
+   "main": [
+    [
+     {
+      "node": "Salvar Estado",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "nodeGroups": []
+}

@@ -13,6 +13,7 @@ Antes de qualquer coisa, leia `AGENTS.md`, `CLAUDE.md`, `Context/STATE.md` e `Co
 - **n8n MCP** (`https://n8n.gnslab.com.br`, projeto `H1A9jYKkinyNaNG8`): workflows, execuções e Data Tables.
 - **Claude in Chrome**: o WhatsApp Web do usuário e o Google Drive na web. Carregue as ferramentas do Chrome com uma única chamada ao ToolSearch. Trabalhe em abas novas e feche-as no fim.
 - **Conector do Google Drive**: busca, metadados e exportação de planilhas.
+- **Foto com legenda no WhatsApp Web:** o input de arquivo visível de cara é o de figurinha (sem legenda). Usar o de "Fotos e vídeos" pelo método de `CTX-EXP-20261222-caption-reply-real-test`.
 - **Fotos de teste**: pasta local `samsung-chomebook-4/` na raiz do projeto, fora do git. Os nomes trazem o serial esperado (`27285 - <SERIAL> - ...jpg`). As que têm `4AB12P50C` dão ❌ (serial curto).
 
 ## O que você PODE fazer

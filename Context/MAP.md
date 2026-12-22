@@ -46,7 +46,8 @@ Path: `branches/workflows/` · Status: active · Tags: n8n, workflow, data-table
 - Grupos Tablet's / Notebook's / Educatron's: regras de serial e etiqueta, TV/CPU, ❓ com link → `CTX-FCT-20261216-serial-identification-groups`
 - Por que só regras com > 10 casos e o Gemini só lê → `CTX-DEC-20261216-serial-rule-criteria`
 - Medir regras de novo na base: `scripts/serial-rules/`
-- Ideia: legenda com emojis e resposta à foto para alterar a linha → `CTX-PLN-20261216-caption-and-reply-edits`
+- Legenda e resposta com duas bolinhas (status + avaliação), em produção desde 22/12 → `CTX-FCT-20261222-caption-and-reply-format` (código em `scripts/legenda-resposta/`)
+- Alerta de credencial caída no grupo Configs → `CTX-FCT-20261221-credential-alert`
 - Erro de rede/DNS devolve à fila + serial IPC (publicado 21/12, `5b017729`) → `CTX-PLN-20261221-network-errors-and-ipc` (arquivos em `scripts/fix-rede-ipc/`)
 
 ### google-workspace
@@ -70,6 +71,7 @@ Path: `branches/testing/` · Status: active · Tags: testing
 - Testar o fluxo inteiro sem WhatsApp e sem mudar a configuração → `CTX-FCT-20261220-test-agent-and-simulated-errors`
 - Credenciais novas e primeira foto real na `5b017729` (21/12) → `CTX-EXP-20261221-new-google-credentials`
 - Testes de 20–21/12 (etapa 5a, fotos reais, erros simulados) → `CTX-EXP-20261220-post-5a-production-tests`
+- Legenda e resposta (21–22/12), e como mandar foto com legenda pelo WhatsApp Web → `CTX-EXP-20261222-caption-reply-real-test`
 
 ## Global (`global/`)
 - Decisões: estado global de escola/inventário (`CTX-DEC-20261214-global-config-state`); rotação da apikey adiada (`CTX-DEC-20261214-defer-apikey-rotation`)
