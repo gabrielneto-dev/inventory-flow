@@ -1,9 +1,10 @@
 # Project State
 
 Last updated: 2026-12-22
-Latest checkpoint: `checkpoints/CP-20261222-1530-queue-five-slots.md`
-Estado do n8n conferido em: 22/12/2026 ~15:30 BRT (18:30 UTC)
+Latest checkpoint: `checkpoints/CP-20261222-1800-5b-tested-and-reverted.md`
+Estado do n8n conferido em: 22/12/2026 ~17:50 BRT (20:50 UTC)
 
+> **22/12, fim da tarde:** a 5b (acordar a Fila + trava) foi testada com 106 fotos reais (lote de 40 em 2 min 59 s) e **desfeita a pedido do usuário**. Ficou a correção da ⚠️ `planilha_duplicada` em planilha recém-criada (Inventário `2e0b5299`) → `CTX-EXP-20261222-queue-wake-5b`.
 > **22/12, tarde:** a fila passou de 3 para 5 vagas (Fila `bca7461e`). Testada com 66 fotos reais: sem perda, ~12 fotos/min, sem cota do Sheets, então a 5c foi adiada → `CTX-EXP-20261222-queue-five-slots`.
 > **22/12:** legenda da foto e resposta à foto com duas bolinhas (status + avaliação) em produção e testadas com foto real; alerta de credencial caída no Configs desde 21/12 → `CTX-FCT-20261222-caption-and-reply-format`, `CTX-FCT-20261221-credential-alert`.
 > **21/12:** correção de rede/DNS e serial IPC em produção (Inventário `5b017729`) e já aprovada com uma foto real. App do Google em produção e credenciais reconectadas.
@@ -15,15 +16,16 @@ Estado do n8n conferido em: 22/12/2026 ~15:30 BRT (18:30 UTC)
 - **Autenticação do Google:** feita em 21/12; falta confirmar depois de 28/12.
 - **Legenda, resposta e alerta de credenciais:** publicados e testados (21–22/12).
 - **Fila com 5 vagas:** publicada e testada em 22/12. A 5c foi adiada porque o Sheets está longe da cota.
-- **Agora:** etapa 5b, ou a próxima prioridade que o usuário escolher.
+- **5b (acordar a Fila):** testada em 22/12 e desfeita pelo usuário; a correção da planilha duplicada ficou.
+- **Agora:** a próxima prioridade que o usuário escolher.
 - **Regra do usuário:** só avançar quando a etapa atual estiver "em excelência". Testar tudo e não deixar pontas soltas.
 
 ## Working
 - Fluxo foto → Roteador grava na fila + ⏳ → IV - Fila de Fotos (a cada 10 s, até 5 por vez) → Inventário baixa a foto → Gemini → validação → planilha → reação final → foto no Drive.
 - **Produção (22/12):**
-  - Roteador **`08bc9c31`**;
-  - IV - Fila de Fotos **`bca7461e`** (`6RywuICUu6fpKEFa`), 5 vagas, publicada em 22/12;
-  - IV - Inventário **`00187900`** (`ZPSEPiNXGXbLJ2FJ`), publicado em 22/12;
+  - Roteador **`8505604a`** (`lliKT21ZjkfrQZiS`) = `08bc9c31`;
+  - IV - Fila de Fotos **`2bf421a7`** (`6RywuICUu6fpKEFa`) = `bca7461e`, 5 vagas;
+  - IV - Inventário **`2e0b5299`** (`ZPSEPiNXGXbLJ2FJ`) = `00187900` + correção da planilha duplicada;
   - IV - Edição por Resposta **`8f277dc3`** (`781Y5g5bWcdQYdA2`);
   - IV - Alerta de Credenciais **`dda7d79b`** (`SlC9xfeyhO7m2drq`), a cada 15 min;
   - Config Grupos `0f9583bd`, Cofigs `2479a993`, Config Escolas `b6fcd732`.
@@ -31,7 +33,9 @@ Estado do n8n conferido em: 22/12/2026 ~15:30 BRT (18:30 UTC)
 - **Cota que persiste devolve a foto à fila** (status `espera`, até 2 vezes) → `CTX-FCT-20261220-quota-returns-to-queue`.
 - **Erro de rede ou DNS também devolve**, no Drive, na cópia da planilha, no download, no Gemini e na gravação. O serial IPC lido pelo Gemini vira 1PC → `CTX-PLN-20261221-network-errors-and-ipc`.
 - **Legenda e resposta:** `🟢🟢 texto` = Disponível / Bom / descrição; só texto = Disponível / Mau uso; erro → 👀. Resposta à foto altera a linha pelo serial → `CTX-FCT-20261222-caption-and-reply-format`.
-- **Desfazer a legenda de duas bolinhas:** republicar o Inventário `6360610b`, o Roteador `21bc9ddf` e a Edição `ada74e6b` (formato de 21/12). Tirar de vez: Inventário `5b017729` + Roteador `d1b7b216` e despublicar Edição e Alerta.
+- **Desfazer a legenda de duas bolinhas:** (perde a correção da planilha duplicada) republicar o Inventário `6360610b`, o Roteador `21bc9ddf` e a Edição `ada74e6b` (formato de 21/12). Tirar de vez: Inventário `5b017729` + Roteador `d1b7b216` e despublicar Edição e Alerta.
+- **Planilha duplicada recém-criada:** se as cópias extras do CIE têm menos de 2 min, o `Resolver Planilha` usa a mais antiga em vez de ⚠️. Para tirar: republicar o Inventário `00187900`.
+- **Reaplicar a 5b:** republicar Fila `4b4fac9b`, Roteador `613e4a77` e Inventário `7894baf9` → `CTX-EXP-20261222-queue-wake-5b`.
 - **Voltar a fila para 3 vagas:** republicar a Fila `fb592958`.
 - **Desfazer a correção de rede:** republicar o Inventário `240cb35b` (perde a legenda).
 - **Desfazer a 5a:** republicar o Inventário `78fb0671` e depois a Fila `4f4c520a` (volta a 3 vagas).
@@ -41,12 +45,13 @@ Estado do n8n conferido em: 22/12/2026 ~15:30 BRT (18:30 UTC)
 - Gravação comprovada em cópias: 22 simultâneas → 22 linhas, nada sobrescrito (`CTX-EXP-20261215-concurrent-write-methods`).
 - **Confirmada com foto real** (15/12 ~21:18): ✅ com linha no topo (exec. 1498, criou a planilha da escola) e 🔄 no reenvio (exec. 1500).
 - **Google:** app OAuth em produção; as três credenciais reconectadas em 21/12 e testadas → `CTX-DEC-20261221-google-oauth-in-production`.
-- **Escola ativa** (restaurada em 22/12 às 15:27 BRT): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**.
+- **Escola ativa** (restaurada em 22/12 às 17:45 BRT): **27145** (EE "Dr. Euphly Jalles"), **inventário 2**.
   - O CIE vale até 23h59 de 22/12. Depois disso os técnicos precisam do `#1`.
   - Conferir sempre em `ure - config`.
 - **Inventário 1:** livre para testes reais. O agente de testes pode mandar para a lixeira e recriar arquivos ali (`CTX-FCT-20261220-test-agent-and-simulated-errors`).
 - **Testes com fotos reais em 20–21/12:** lotes de 1, 10, 30, 5 e 40; todo ✅ virou linha (41 = 41 e 48 = 48) → `CTX-EXP-20261220-post-5a-production-tests`.
 - **Com 5 vagas (22/12):** lotes de 40 e 26; 64 ✅ = 64 linhas = 64 seriais distintos, mais 2 ❌ esperadas → `CTX-EXP-20261222-queue-five-slots`.
+- **Com a 5b (22/12, depois desfeita):** 106 fotos; o reteste com a correção deu 40 ✅ = 40 seriais → `CTX-EXP-20261222-queue-wake-5b`.
 
 ## Not proven
 - Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
@@ -58,6 +63,7 @@ Estado do n8n conferido em: 22/12/2026 ~15:30 BRT (18:30 UTC)
 - ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
+- Correção da planilha duplicada em produção sem a 5b (só testada junto com ela).
 
 ## Broken / limited
 - **Queda de rede maior que ~10 min ainda termina em ⚠️:** são 2 devoluções de 3–4 min cada.
@@ -65,7 +71,8 @@ Estado do n8n conferido em: 22/12/2026 ~15:30 BRT (18:30 UTC)
 - O Cofigs responde duas vezes quando o Evolution entrega o mesmo comando duas vezes.
 - Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga: ~300 MiB parado, ~275 MiB no pico de lote. Com a fila só 5 fotos ficam na memória por vez, e o webhook não traz mais a foto.
   - **22/12 (cgroup, sem sudo):** ~545–557 MiB em repouso e pico de 657 MiB com 5 vagas, na chegada de 40 webhooks.
-- Vazão com 5 vagas: ~12–14 fotos/min depois da primeira rodada; 40 fotos em 4 min 12 s (22/12). Com 3 vagas eram ~9 fotos/min. As vagas ficam paradas até a batida de 10 s (o que a 5b resolveria).
+- Vazão com 5 vagas: ~12–14 fotos/min depois da primeira rodada; 40 fotos em 4 min 12 s (22/12). Com 3 vagas eram ~9 fotos/min. As vagas ficam paradas até a batida de 10 s. A 5b resolvia (40 fotos em 2 min 59 s), mas foi desfeita.
+- **Gemini:** primeiro 429 (excesso de pedidos) em 22/12, com a 5b; resolvido pela espera automática.
 - Samsung Go não é mais grupo só de teste: dois técnicos estão nele (e no Samsung 4).
 - Resultado da foto chega até ~10 s mais tarde (intervalo do processador).
 - Nó Data Table com erro não usa a saída de erro (`CTX-FCT-20261219-datatable-node-error-passthrough`): sempre conferir a resposta.
@@ -97,15 +104,16 @@ Nenhum.
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
+- Opcional: apagar a Data Table `ure - fila trava` e os workflows `TESTE CLAUDE - trava da fila` / `TESTE CLAUDE - dispara trava`, sem uso desde que a 5b foi desfeita (só com pedido).
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
 - Servidor novo, sem acesso vindo da internet: adiado, o usuário ainda não tem acesso a ele. O redirect `localhost:5678` já está no Google Cloud. Avisar quando tiver SSH; combinar como o agente vai acessar o n8n (`CTX-DEC-20261221-google-oauth-in-production`).
 - Opcional: mandar para a lixeira as sobras do teste de 21/12 no `INVENTÁRIO 1` (`CTX-EXP-20261221-new-google-credentials`).
-- Opcional: mandar para a lixeira as sobras do teste de 22/12 no `INVENTÁRIO 1`: a planilha 27285 nova, com 64 linhas, e as 66 fotos (`CTX-EXP-20261222-queue-five-slots`). A planilha 27285 antiga, com as sobras da manhã, já está na lixeira.
+- Opcional: mandar para a lixeira as sobras dos testes de 22/12 no `INVENTÁRIO 1`: a planilha 27285 atual (40 linhas) e as fotos (`CTX-EXP-20261222-queue-wake-5b`). As planilhas 27285 anteriores já estão na lixeira.
 
 ## Next likely steps
 000. **Depois de 28/12:** conferir se as credenciais do Google continuam funcionando e concluir `CTX-PLN-20261216-stable-google-auth`. Próximo id de teste: `TESTE-CLAUDE-0605`.
-00. **Etapa 5b** (o Roteador acorda o processador) → `CTX-PLN-20261218-overload-protection`. A 5c (gravação em lote) fica adiada até aparecer cota do Sheets. Nós do Google no Cofigs e no Config: perguntar antes.
+00. Etapa 5b testada e desfeita (`CTX-EXP-20261222-queue-wake-5b`); reaplicar só se o usuário pedir. A 5c (gravação em lote) fica adiada até aparecer cota do Sheets. Nós do Google no Cofigs e no Config: perguntar antes.
 0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0b. Acompanhar o uso real da legenda e da resposta pelos técnicos (`ure - log edicoes`, reações 👀) → `CTX-FCT-20261222-caption-and-reply-format`.

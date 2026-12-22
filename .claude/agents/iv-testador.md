@@ -42,7 +42,8 @@ Antes de qualquer coisa, leia `AGENTS.md`, `CLAUDE.md`, `Context/STATE.md` e `Co
   - ler nós com `includeData` sem `nodeNames` e `truncateData:1`.
 - **Dados sensíveis:**
   - copiar a coluna `mensagem` de `ure - log fotos` (tem chave de mídia), payload de webhook (tem a apikey), telefone, JID real, nome de pessoa ou foto para relatório, chat ou arquivo;
-  - na tabela, filtre por `msg_id` de teste ou por `status`, e nunca reproduza o valor de `mensagem`.
+  - na tabela, filtre por `msg_id` de teste ou por `status`, e nunca reproduza o valor de `mensagem`;
+  - linhas fora de `feito` ainda têm `mensagem`: para contá-las, use o filtro com `limit: 1` e `skip: 1000`, que devolve só `count`. Busque linhas inteiras só com `status = feito`.
 - **Grupos reais:**
   - usar o JID de grupo real em linhas sintéticas: use `120363000000000000@g.us` e a `mensagem` inerte do procedimento;
   - criar outra fila, ou chamar o Inventário direto do Roteador.
@@ -62,6 +63,7 @@ Antes de qualquer coisa, leia `AGENTS.md`, `CLAUDE.md`, `Context/STATE.md` e `Co
   - limpe antes do vigia de 15 min;
   - nenhuma linha de teste pode terminar em `na_fila`, `processando` ou `espera`.
 - **Vazão de referência (5 vagas, 22/12):** ~12 fotos/min depois da primeira rodada. Um lote de 40 leva ~4 min; a primeira rodada numa planilha nova é mais lenta (~35 s por foto). Espere a fila esvaziar antes do próximo passo.
+- Se o WhatsApp Web estiver aberto em outra aba, ele pede "Usar nesta janela".
 
 ## Como conferir
 - **Reações no WhatsApp:**

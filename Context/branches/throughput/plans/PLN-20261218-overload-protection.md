@@ -93,3 +93,4 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 - O usuário decidiu **manter 5 vagas**.
 - **5c adiada:** sem cota do Sheets, gravar em lote não traz ganho hoje. Reabrir se aparecer 429 de leitura ou gravação (por exemplo, com várias escolas ao mesmo tempo).
 - **5b é a próxima melhoria de ritmo:** as vagas ficam paradas até a próxima batida de 10 s, enquanto cada foto leva ~15–20 s (inferência).
+- **5b testada e desfeita (22/12, fim da tarde):** acordar a Fila + trava em `ure - fila trava`. Lote de 40 em 2 min 59 s, sem perda depois da correção da planilha duplicada; pico de 712–776 MiB; primeiro 429 do Gemini e DNS na rajada. O usuário desfez (motivo não declarado); a correção da planilha ficou (Inventário `2e0b5299`). Ver `CTX-EXP-20261222-queue-wake-5b`.

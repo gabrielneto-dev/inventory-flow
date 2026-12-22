@@ -38,6 +38,7 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 | CTX-PLN-20261218-overload-protection | Plano de proteção contra sobrecarga (em andamento) |
 | CTX-EXP-20261219-real-batches-via-queue | Fotos reais pela fila: 1+1+5+10+22+40, sem perda; pico do n8n 749,5 MiB / 1 GiB; proteção contra cópia duplicada da planilha comprovada |
 | CTX-EXP-20261222-queue-five-slots | Fila com 5 vagas (`bca7461e`): 66 fotos reais sem perda, ~12 fotos/min, pico de 657 MiB, sem cota do Sheets (5c adiada) |
+| CTX-EXP-20261222-queue-wake-5b | 5b (acordar a Fila + trava): 40 fotos em 2 min 59 s; achou e corrigiu a ⚠️ `planilha_duplicada` em planilha nova; desfeita pelo usuário, correção mantida |
 | CTX-FCT-20261220-quota-returns-to-queue | Etapa 5a: cota persistente devolve a foto à fila (`espera`), Fila `fb592958` / Inventário `240cb35b` |
 
 ## Decisões ativas

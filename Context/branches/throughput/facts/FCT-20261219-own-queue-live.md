@@ -7,7 +7,7 @@ tags: [queue, concurrency, data-table, evolution-api, n8n]
 status: active
 confidence: high
 created_at: 2026-12-19
-updated_at: 2026-12-21
+updated_at: 2026-12-22
 source_ids: []
 related: [CTX-DEC-20261219-own-photo-queue, CTX-FCT-20261219-datatable-node-error-passthrough, CTX-PLN-20261214-webhook-without-base64, CTX-FCT-20261214-router-architecture, CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261214-data-tables]
 valid_from: 2026-12-19
@@ -80,5 +80,5 @@ valid_from: 2026-12-19
 
 ## Atualização 20/12 (etapa 5a)
 - **Status novo `espera`:** foto devolvida por cota persistente, liberada pela Fila quando `pego_em` passa. Ver `CTX-FCT-20261220-quota-returns-to-queue`.
-- **Versões (22/12):** Fila `bca7461e`, 5 vagas (`CTX-EXP-20261222-queue-five-slots`). Antes: Fila `fb592958` (nós `Esperas Vencidas` → `Liberar`) e Inventário `240cb35b`.
+- **Versões (22/12):** Fila `bca7461e`, 5 vagas (`CTX-EXP-20261222-queue-five-slots`). A 5b (Fila `4b4fac9b` com trava e gatilho `Acordada`) foi testada e desfeita; produção agora é a Fila `2bf421a7` = `bca7461e` (`CTX-EXP-20261222-queue-wake-5b`). Antes: Fila `fb592958` (nós `Esperas Vencidas` → `Liberar`) e Inventário `240cb35b`.
 - **Lotes reais depois da publicação:** 1, 10, 30, 5 e 40 fotos, todos sem perda. Ver `CTX-EXP-20261220-post-5a-production-tests`.
