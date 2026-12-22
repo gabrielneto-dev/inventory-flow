@@ -6,7 +6,7 @@ branch: infrastructure
 tags: [server, docker, crash]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-21
+updated_at: 2026-12-22
 ---
 
 # Branch: infrastructure
@@ -20,13 +20,13 @@ n8n no ar. Queda de 14/12 03:06 UTC: **heap do Node.js esgotado** (~550 MB, exit
 ## Registros
 | Id | Assunto |
 |---|---|
-| CTX-FCT-20261214-n8n-hosting | URL, Cloudflare, acesso SSH, desconhecidos |
+| CTX-FCT-20261214-n8n-hosting | URL, Cloudflare, acesso SSH, stacks em `~/stack/`, checklist de migração para outra máquina |
 | CTX-FCT-20261214-n8n-crash-20261214 | Fatos da queda |
 | CTX-ASM-20261214-crash-memory-pressure | Hipótese de memória (mecanismo de heap comprovado) |
 | CTX-PLN-20261214-diagnose-crash | Comandos de diagnóstico (concluído; `tail -80` do script corta a queda) |
 | CTX-PLN-20261215-n8n-memory-headroom | Opções de folga de memória (nada feito) |
 | CTX-RSK-20261214-restart-kills-executions | Risco de reinício |
-| CTX-FCT-20261220-docker-dns-after-reboot | Reinício de 20/12: n8n sem DNS externo; contorno com `docker restart`; `daemon.json` pendente |
+| CTX-FCT-20261220-docker-dns-after-reboot | Reinício de 20/12: n8n sem DNS externo; desde 22/12 DNS fixo no compose (falta provar num reinício) |
 
 ## Perguntas respondidas (15/12)
 - CTX-QUE-20261214-crash-root-cause — heap do Node

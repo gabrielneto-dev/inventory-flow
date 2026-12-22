@@ -1,13 +1,13 @@
 ---
 id: CTX-FCT-20261220-docker-dns-after-reboot
 type: fact
-title: Reinício do servidor deixou o container do n8n sem DNS externo (20/12) — corrigido reiniciando os containers
+title: Reinício do servidor deixou o container do n8n sem DNS externo (20/12) — DNS fixado no compose em 22/12
 branch: infrastructure
 tags: [server, docker, dns, crash]
 status: active
 confidence: high
 created_at: 2026-12-20
-updated_at: 2026-12-21
+updated_at: 2026-12-22
 source_ids: []
 related: [CTX-FCT-20261214-n8n-hosting, CTX-RSK-20261214-restart-kills-executions, CTX-PLN-20261221-network-errors-and-ipc]
 depends_on: []
@@ -41,13 +41,21 @@ revisit_at: null
   - n8n-n8n-1, n8n-runners-1;
   - cloudflared-cloudflared-1.
 
-## Pendente (usuário, com sudo)
-- **Correção permanente sugerida, não feita:** fixar o DNS dos containers em `/etc/docker/daemon.json` com `"dns": ["<DNS da rede local, o mesmo do /etc/resolv.conf do host>", "8.8.8.8"]`.
-  - Exige reiniciar o Docker inteiro (n8n e Evolution caem por alguns segundos e execuções em andamento morrem): fazer num horário sem fotos.
-  - Sem isso, o próximo reinício do servidor pode repetir o problema.
-- **Contorno rápido** se acontecer de novo: `sudo docker restart n8n-n8n-1 n8n-runners-1`, depois de o host já ter rede.
-- **Como diagnosticar** sem acesso ao Docker: rodar no n8n um workflow temporário com Manual Trigger e um GET `https://www.googleapis.com/discovery/v1/apis?name=drive&fields=kind`. `EAI_AGAIN` significa DNS do container quebrado.
+## Correção permanente (22/12, ~17:58 BRT)
+- **Escolha:** DNS fixo no **compose**, e não no `/etc/docker/daemon.json`. O compose vai junto quando a stack for copiada para outra máquina; o `daemon.json` é da máquina (decisão do usuário: um compose só, reaproveitado no servidor novo).
+- **Serviços com `dns:`** (`${DNS_1:-1.1.1.1}`, `${DNS_2:-8.8.8.8}`): `n8n`, `runners`, `evolution-api`, `cloudflared`. Postgres e Redis não acessam a internet e ficaram sem.
+- Aplicado pelo usuário com `sudo docker compose up -d` em `cloudflared`, `evolution` e `n8n`.
+- **Conferido:**
+  - `docker inspect` mostra `[1.1.1.1 8.8.8.8]` nos 4 containers;
+  - o servidor alcança os dois DNS públicos (consulta UDP a `www.googleapis.com`);
+  - túnel e `/healthz` 200, Evolution responde 200 na rede local;
+  - Alerta de Credenciais (exec. 29941, ~7 min depois): Drive, Sheets, Sheets Trigger e Gemini ok.
+- **Inferência:** com `dns:` explícito, o DNS embutido do Docker encaminha para esses servidores em vez de copiar o `resolv.conf` do host no boot, que era a causa de 20/12.
+- **Não testado:** um reinício real do servidor (é ele que prova a correção); a conexão do WhatsApp depois da recriação do Evolution (só a API foi conferida).
+- **Contorno, se ainda acontecer:** `sudo docker restart n8n-n8n-1 n8n-runners-1`, depois de o host já ter rede.
+- **Desfazer:** no servidor, copiar `compose.yml.bak-20261222-dns` (e `.env.bak-20261222-dns` no n8n e no Evolution) por cima e rodar `sudo docker compose up -d` em cada stack.
+- **Como diagnosticar** sem acesso ao Docker: rodar no n8n um workflow temporário com Manual Trigger e um GET `https://www.googleapis.com/discovery/v1/apis?name=drive&fields=kind`. `EAI_AGAIN` significa DNS do container quebrado. O Alerta de Credenciais (a cada 15 min) também mostra isso.
 
 ## Efeito no fluxo
 - **Desde a `5b017729` (21/12):** erro de DNS devolve a foto à fila, até 2 vezes, com 3–4 min de espera. Só depois disso dá ⚠️. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
-- Uma queda maior que ~10 min ainda termina em ⚠️. O `daemon.json` continua necessário.
+- Uma queda maior que ~10 min ainda termina em ⚠️.

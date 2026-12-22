@@ -1,9 +1,10 @@
 # Project State
 
 Last updated: 2026-12-22
-Latest checkpoint: `checkpoints/CP-20261222-1800-5b-tested-and-reverted.md`
-Estado do n8n conferido em: 22/12/2026 ~17:50 BRT (20:50 UTC)
+Latest checkpoint: `checkpoints/CP-20261222-1815-docker-dns-in-compose.md`
+Estado do n8n conferido em: 22/12/2026 ~18:07 BRT (21:07 UTC)
 
+> **22/12, ~18h:** DNS dos containers fixado no compose do servidor de casa (n8n, runners, Evolution, cloudflared), e IP virou `BIND_IP` no `.env`; aplicado e conferido → `CTX-FCT-20261220-docker-dns-after-reboot`. Checklist para migrar a stack: `CTX-FCT-20261214-n8n-hosting`.
 > **22/12, fim da tarde:** a 5b (acordar a Fila + trava) foi testada com 106 fotos reais (lote de 40 em 2 min 59 s) e **desfeita a pedido do usuário**. Ficou a correção da ⚠️ `planilha_duplicada` em planilha recém-criada (Inventário `2e0b5299`) → `CTX-EXP-20261222-queue-wake-5b`.
 > **22/12, tarde:** a fila passou de 3 para 5 vagas (Fila `bca7461e`). Testada com 66 fotos reais: sem perda, ~12 fotos/min, sem cota do Sheets, então a 5c foi adiada → `CTX-EXP-20261222-queue-five-slots`.
 > **22/12:** legenda da foto e resposta à foto com duas bolinhas (status + avaliação) em produção e testadas com foto real; alerta de credencial caída no Configs desde 21/12 → `CTX-FCT-20261222-caption-and-reply-format`, `CTX-FCT-20261221-credential-alert`.
@@ -64,10 +65,11 @@ Estado do n8n conferido em: 22/12/2026 ~17:50 BRT (20:50 UTC)
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
 - Correção da planilha duplicada em produção sem a 5b (só testada junto com ela).
+- DNS fixo no compose depois de um reinício real do servidor; conexão do WhatsApp depois da recriação do Evolution em 22/12 (só a API foi conferida).
 
 ## Broken / limited
 - **Queda de rede maior que ~10 min ainda termina em ⚠️:** são 2 devoluções de 3–4 min cada.
-- **Depois de um reinício do servidor, o n8n pode ficar sem DNS externo** (20/12). Contorno: `docker restart` dos containers n8n e runners. Correção permanente no `daemon.json`, pendente com o usuário: `CTX-FCT-20261220-docker-dns-after-reboot`.
+- **DNS depois de um reinício do servidor** (problema de 20/12): desde 22/12 o DNS dos containers está fixo no compose. Falta provar num reinício real. Contorno, se voltar: `docker restart` do n8n e do runners → `CTX-FCT-20261220-docker-dns-after-reboot`.
 - O Cofigs responde duas vezes quando o Evolution entrega o mesmo comando duas vezes.
 - Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga: ~300 MiB parado, ~275 MiB no pico de lote. Com a fila só 5 fotos ficam na memória por vez, e o webhook não traz mais a foto.
   - **22/12 (cgroup, sem sudo):** ~545–557 MiB em repouso e pico de 657 MiB com 5 vagas, na chegada de 40 webhooks.
@@ -97,7 +99,6 @@ Nenhum.
 - Efeitos de `waitForSubWorkflow:true` + limite 1 → `CTX-QUE-20261214-wait-for-subworkflow-impact`
 
 ## Pending user actions
-- **Com sudo, num horário sem fotos:** fixar o DNS dos containers em `/etc/docker/daemon.json` e reiniciar o Docker (`CTX-FCT-20261220-docker-dns-after-reboot`).
 - **Decidir:**
   - limpar o campo `mensagem` da linha `sombra` id 5 de 19/12, que ainda tem a chave de mídia de uma foto real;
   - corrigir o Cofigs para ignorar comando repetido.
@@ -107,7 +108,7 @@ Nenhum.
 - Opcional: apagar a Data Table `ure - fila trava` e os workflows `TESTE CLAUDE - trava da fila` / `TESTE CLAUDE - dispara trava`, sem uso desde que a 5b foi desfeita (só com pedido).
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
-- Servidor novo, sem acesso vindo da internet: adiado, o usuário ainda não tem acesso a ele. O redirect `localhost:5678` já está no Google Cloud. Avisar quando tiver SSH; combinar como o agente vai acessar o n8n (`CTX-DEC-20261221-google-oauth-in-production`).
+- Servidor novo, sem acesso vindo da internet: adiado, o usuário ainda não tem acesso a ele. O redirect `localhost:5678` já está no Google Cloud. Avisar quando tiver SSH; combinar como o agente vai acessar o n8n (`CTX-DEC-20261221-google-oauth-in-production`). O usuário vai reaproveitar os mesmos compose: seguir o checklist de migração em `CTX-FCT-20261214-n8n-hosting` (volumes, chave de criptografia, túnel).
 - Opcional: mandar para a lixeira as sobras do teste de 21/12 no `INVENTÁRIO 1` (`CTX-EXP-20261221-new-google-credentials`).
 - Opcional: mandar para a lixeira as sobras dos testes de 22/12 no `INVENTÁRIO 1`: a planilha 27285 atual (40 linhas) e as fotos (`CTX-EXP-20261222-queue-wake-5b`). As planilhas 27285 anteriores já estão na lixeira.
 
