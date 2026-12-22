@@ -44,7 +44,7 @@ valid_from: 2026-12-19
   - Sim: `Reagir ⚠️` → `Marcar Falhou`.
   - Não: `Devolver à Fila` (tentativas + 1).
   - As duas atualizações filtram `status = processando`.
-- **Pegar:** `Em Andamento` → `Vagas` (3 − em andamento) → `Próximas` (`na_fila`, ordem por `id`, limite = vagas) → `Pegar` (update filtrando `status = na_fila`) → `Conferir` (relê) → `É Minha?` (`pego_por` = esta execução) → `Montar Entrada` → `Chamar IV - Inventário` (`mode: each`, sem esperar).
+- **Pegar:** `Em Andamento` → `Vagas` (5 − em andamento; era 3 até `fb592958`) → `Próximas` (`na_fila`, ordem por `id`, limite = vagas) → `Pegar` (update filtrando `status = na_fila`) → `Conferir` (relê) → `É Minha?` (`pego_por` = esta execução) → `Montar Entrada` → `Chamar IV - Inventário` (`mode: each`, sem esperar).
 - **Montar Entrada** monta `{body:{event, instance, server_url, data:{key, message, messageType}}, fila:{msg_id, recebido_em, tentativas, estado}}`. Não há base64, então o Inventário baixa a foto em `Baixar Foto`.
 - Rodada com fila vazia: ~0,1 s.
 
@@ -80,5 +80,5 @@ valid_from: 2026-12-19
 
 ## Atualização 20/12 (etapa 5a)
 - **Status novo `espera`:** foto devolvida por cota persistente, liberada pela Fila quando `pego_em` passa. Ver `CTX-FCT-20261220-quota-returns-to-queue`.
-- **Versões:** Fila `fb592958` (nós `Esperas Vencidas` → `Liberar`) e Inventário `240cb35b`.
+- **Versões (22/12):** Fila `bca7461e`, 5 vagas (`CTX-EXP-20261222-queue-five-slots`). Antes: Fila `fb592958` (nós `Esperas Vencidas` → `Liberar`) e Inventário `240cb35b`.
 - **Lotes reais depois da publicação:** 1, 10, 30, 5 e 40 fotos, todos sem perda. Ver `CTX-EXP-20261220-post-5a-production-tests`.

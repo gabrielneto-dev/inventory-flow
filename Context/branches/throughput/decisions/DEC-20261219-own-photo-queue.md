@@ -7,7 +7,7 @@ tags: [queue, concurrency, crash, data-table]
 status: active
 confidence: high
 created_at: 2026-12-19
-updated_at: 2026-12-19
+updated_at: 2026-12-22
 decided_by: usuário ("Aprovo, pode começar" e "Trocar agora", 19/12)
 source_ids: []
 related: [CTX-FCT-20261219-own-queue-live, CTX-PLN-20261218-overload-protection, CTX-EXP-20261214-manual-photo-queue, CTX-FCT-20261219-datatable-node-error-passthrough]
@@ -23,6 +23,7 @@ Sem fila, cada foto virava uma execução paralela do Inventário segurando a fo
 ## Decision
 - O Roteador só grava a foto na tabela `ure - log fotos` (`status = na_fila`) com os dados para baixá-la depois e a escola/inventário do momento, e reage ⏳.
 - O workflow **IV - Fila de Fotos** roda a cada **10 s** e mantém no máximo **3** fotos em andamento, mais antigas primeiro.
+  - **22/12: passou para 5** por decisão do usuário, depois do teste com 66 fotos reais (Fila `bca7461e`, `CTX-EXP-20261222-queue-five-slots`). Para voltar a 3: republicar a Fila `fb592958`.
 - Foto em `processando` há mais de **15 min** volta para a fila. Na **3ª** tentativa vira `falhou` com ⚠️.
 - Fila e registro de cada foto ficam na **mesma tabela**.
 - O grupo de configuração continua direto, sem fila.

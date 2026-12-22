@@ -58,10 +58,10 @@ Antes de qualquer coisa, leia `AGENTS.md`, `CLAUDE.md`, `Context/STATE.md` e `Co
   - **Restaure até ~23:45 BRT.** Depois da meia-noite, o CIE restaurado vale o dia seguinte inteiro, e os técnicos começam o dia com uma escola já válida.
   - Não mude a configuração em horário de trabalho dos técnicos.
 - **Linhas sintéticas:**
-  - no máximo uma linha `processando` de teste por vez, porque ela ocupa uma das 3 vagas da fila;
+  - no máximo uma linha `processando` de teste por vez, porque ela ocupa uma das 5 vagas da fila;
   - limpe antes do vigia de 15 min;
   - nenhuma linha de teste pode terminar em `na_fila`, `processando` ou `espera`.
-- **Vazão de referência:** ~9 fotos/min. Um lote de 30 leva ~4 min. Espere a fila esvaziar antes do próximo passo.
+- **Vazão de referência (5 vagas, 22/12):** ~12 fotos/min depois da primeira rodada. Um lote de 40 leva ~4 min; a primeira rodada numa planilha nova é mais lenta (~35 s por foto). Espere a fila esvaziar antes do próximo passo.
 
 ## Como conferir
 - **Reações no WhatsApp:**

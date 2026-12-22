@@ -6,7 +6,7 @@ branch: throughput
 tags: [rate-limit, queue, concurrency]
 status: active
 created_at: 2026-12-14
-updated_at: 2026-12-21
+updated_at: 2026-12-22
 ---
 
 # Branch: throughput
@@ -15,7 +15,7 @@ updated_at: 2026-12-21
 Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. **É o problema principal em aberto.**
 
 ## Estado atual
-- **Desde 19/12: fila própria em produção.** O Roteador grava em `ure - log fotos` e reage ⏳; o IV - Fila de Fotos pega até 3 a cada 10 s (`CTX-FCT-20261219-own-queue-live`). Testado com fotos reais e lote de 22 sem perda (`CTX-EXP-20261219-real-batches-via-queue`); webhook sem base64 desde 19/12.
+- **Desde 19/12: fila própria em produção.** O Roteador grava em `ure - log fotos` e reage ⏳; o IV - Fila de Fotos pega até 5 a cada 10 s desde 22/12 (eram 3) (`CTX-FCT-20261219-own-queue-live`, `CTX-EXP-20261222-queue-five-slots`). Testado com fotos reais e lote de 22 sem perda (`CTX-EXP-20261219-real-batches-via-queue`); webhook sem base64 desde 19/12.
 - Fila manual de 14/12 (segurava a foto na memória) tentada e removida após queda do servidor; a fila nova não segura a foto.
 - Fotos de 13–14/12: eram teste, nada a reenviar.
 
@@ -37,11 +37,12 @@ Processar lotes grandes de fotos sem 429 (Sheets/Gemini) e sem derrubar o n8n. *
 | CTX-FCT-20261219-own-queue-live | Fila em produção: versões, status, testes, não testado |
 | CTX-PLN-20261218-overload-protection | Plano de proteção contra sobrecarga (em andamento) |
 | CTX-EXP-20261219-real-batches-via-queue | Fotos reais pela fila: 1+1+5+10+22+40, sem perda; pico do n8n 749,5 MiB / 1 GiB; proteção contra cópia duplicada da planilha comprovada |
+| CTX-EXP-20261222-queue-five-slots | Fila com 5 vagas (`bca7461e`): 66 fotos reais sem perda, ~12 fotos/min, pico de 657 MiB, sem cota do Sheets (5c adiada) |
 | CTX-FCT-20261220-quota-returns-to-queue | Etapa 5a: cota persistente devolve a foto à fila (`espera`), Fila `fb592958` / Inventário `240cb35b` |
 
 ## Decisões ativas
 - CTX-DEC-20261215-insert-at-top — gravar no topo
-- CTX-DEC-20261219-own-photo-queue — fila própria (substituiu `CTX-DEC-20261214-no-manual-queue`)
+- CTX-DEC-20261219-own-photo-queue — fila própria, 5 vagas desde 22/12 (substituiu `CTX-DEC-20261214-no-manual-queue`)
 
 ## Perguntas abertas
 - CTX-QUE-20261214-wait-for-subworkflow-impact

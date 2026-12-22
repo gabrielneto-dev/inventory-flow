@@ -7,9 +7,9 @@ tags: [throughput, queue, rate-limit, google-sheets, gemini, crash, security]
 status: in-progress
 confidence: medium
 created_at: 2026-12-18
-updated_at: 2026-12-21
+updated_at: 2026-12-22
 source_ids: []
-related: [CTX-PLN-20261214-throughput-roadmap, CTX-PLN-20261214-webhook-without-base64, CTX-PLN-20261215-n8n-memory-headroom, CTX-EXP-20261214-manual-photo-queue, CTX-DEC-20261214-no-manual-queue, CTX-RES-20261214-n8n-concurrency-limit, CTX-PLN-20261216-stable-google-auth, CTX-PLN-20261216-caption-and-reply-edits]
+related: [CTX-EXP-20261222-queue-five-slots, CTX-PLN-20261214-throughput-roadmap, CTX-PLN-20261214-webhook-without-base64, CTX-PLN-20261215-n8n-memory-headroom, CTX-EXP-20261214-manual-photo-queue, CTX-DEC-20261214-no-manual-queue, CTX-RES-20261214-n8n-concurrency-limit, CTX-PLN-20261216-stable-google-auth, CTX-PLN-20261216-caption-and-reply-edits]
 depends_on: []
 supersedes: null
 superseded_by: null
@@ -82,3 +82,14 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 - **Faltam da etapa 5:**
   - **5b:** o Roteador acorda o processador, em vez de esperar a batida de 10 s. A vazão continua ~8,5 fotos/min.
   - **5c:** gravação em lote por planilha.
+
+## Andamento (22/12)
+- **Antes da 5c, medido com a fila em 5 vagas** (Fila `bca7461e`, 66 fotos reais, `CTX-EXP-20261222-queue-five-slots`):
+  - nenhuma perda e nenhum ⚠️;
+  - ~12–14 fotos/min depois da primeira rodada;
+  - pico de memória de 657 MiB;
+  - 2 respostas 503 do Gemini, resolvidas pela espera automática;
+  - nenhuma cota do Sheets.
+- O usuário decidiu **manter 5 vagas**.
+- **5c adiada:** sem cota do Sheets, gravar em lote não traz ganho hoje. Reabrir se aparecer 429 de leitura ou gravação (por exemplo, com várias escolas ao mesmo tempo).
+- **5b é a próxima melhoria de ritmo:** as vagas ficam paradas até a próxima batida de 10 s, enquanto cada foto leva ~15–20 s (inferência).
