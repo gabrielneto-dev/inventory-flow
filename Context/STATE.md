@@ -4,7 +4,7 @@ Last updated: 2026-12-22
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
 Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 
-> **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado.
+> **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado. A exec. 32084 guarda a leitura de antes; o usuário decidiu mantê-la.
 > **22/12, 23h43:** `#2 2` no Configs: o Evolution entregou o comando **duas vezes** (9 s de diferença, mesmo id); o Cofigs respondeu só uma (exec. 31989 respondeu, 31992 parou no `Comando Novo?`). WhatsApp confirmado depois da recriação do Evolution. Inventário continua 2.
 > **22/12, ~18h15:** o Cofigs passou a ignorar comando repetido pelo Evolution (Cofigs `eccc2368`, tabela `ure - comandos`); testado com grupo falso → `CTX-FCT-20261222-cofigs-command-dedup`.
 > **22/12, ~18h:** DNS dos containers fixado no compose do servidor de casa (n8n, runners, Evolution, cloudflared), e IP virou `BIND_IP` no `.env`; aplicado e conferido → `CTX-FCT-20261220-docker-dns-after-reboot`. Checklist para migrar a stack: `CTX-FCT-20261214-n8n-hosting`.
@@ -108,7 +108,6 @@ Nenhum.
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
-- Opcional: apagar a execução 32084 (workflow arquivado `noBQGZZ9eKBtssXk`): o nó `Ler Linha Antes` guarda a leitura feita antes da limpeza da `sombra` id 5.
 - Opcional: apagar a Data Table `ure - fila trava` e os workflows de teste `u3C3ckF8ywSZiRA7` e `m94CXQtn45VsJxkD` ("TESTE CLAUDE - dispara Cofigs/trava"), e a linha `TESTE-CLAUDE-0605` de `ure - comandos` (só com pedido).
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
