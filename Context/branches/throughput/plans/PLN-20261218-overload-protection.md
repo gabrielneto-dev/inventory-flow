@@ -4,10 +4,10 @@ type: plan
 title: Proteção contra sobrecarga (fotos em sequência) e Sheets por API
 branch: throughput
 tags: [throughput, queue, rate-limit, google-sheets, gemini, crash, security]
-status: in-progress
+status: completed
 confidence: medium
 created_at: 2026-12-18
-updated_at: 2026-12-22
+updated_at: 2026-12-23
 source_ids: []
 related: [CTX-EXP-20261222-queue-five-slots, CTX-PLN-20261214-throughput-roadmap, CTX-PLN-20261214-webhook-without-base64, CTX-PLN-20261215-n8n-memory-headroom, CTX-EXP-20261214-manual-photo-queue, CTX-DEC-20261214-no-manual-queue, CTX-RES-20261214-n8n-concurrency-limit, CTX-PLN-20261216-stable-google-auth, CTX-PLN-20261216-caption-and-reply-edits]
 depends_on: []
@@ -98,3 +98,4 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 ## Situação em 23/12
 - Feito: 1.1 (sem base64), 1.2 (Inventário por HTTP), fase 2 (fila, 5 vagas, cota/rede voltam à fila).
 - Sobra, tudo opcional ou do usuário: 1.3 (Sheets do Cofigs e dos Config por HTTP; pouco volume e a credencial já é a mesma do app em produção, então ganho pequeno), 1.4 (heap, só se o repouso passar de ~800 MiB), 5b (desfeita pelo usuário), 5c (adiada até aparecer cota), fase 3 (exposição, junto da mudança de servidor).
+- **Encerrado pelo usuário em 23/12.** A 1.3 não será feita. As sobras opcionais só voltam com pedido novo: heap pelo limite de ~800 MiB (`CTX-PLN-20261215-n8n-memory-headroom`), 5c se aparecer cota, exposição na mudança de servidor.
