@@ -62,3 +62,5 @@ revisit_at: null
 - Campo de legenda em (1000, 644) numa janela de 1568×755. Enter envia.
 - Responder: passar o mouse na foto, clicar na seta do canto superior direito, "Responder".
 - Sobras: 3 linhas novas na planilha 27285 do INVENTÁRIO 1, as fotos no Drive desse inventário e as mensagens no grupo Samsung 4 (os técnicos veem).
+
+- **23/12:** as fotos de teste de `INVENTÁRIO 1 / IMAGENS / DISPOSITIVOS` foram para a lixeira (pedido do usuário). As planilhas 27054 e 27285 de `INVENTÁRIO 1` ficaram.

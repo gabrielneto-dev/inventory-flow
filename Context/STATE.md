@@ -109,7 +109,7 @@ Nenhuma. A do `waitForSubWorkflow` foi encerrada em 23/12 (resolvida pela fila p
 
 ## Pending user actions
 Nenhuma (23/12).
-- Ficaram de propósito: a tabela `ure - fila trava` (serve para reaplicar a 5b), a linha `TESTE-CLAUDE-0605` de `ure - comandos` (não atrapalha) e as fotos/planilhas de teste em `INVENTÁRIO 1` (área de testes; a ida em massa para a lixeira foi bloqueada pelo modo automático em 23/12).
+- Ficaram de propósito: a tabela `ure - fila trava` (serve para reaplicar a 5b), a linha `TESTE-CLAUDE-0605` de `ure - comandos` (não atrapalha) e as 2 planilhas de teste em `INVENTÁRIO 1` (27285 e 27054; área de testes). As ~270 fotos de teste de `INVENTÁRIO 1 / IMAGENS / DISPOSITIVOS` (20–22/12) foram para a lixeira em 23/12, a pedido do usuário; as pastas ficaram.
 - Mais cota do Sheets: não é preciso (lotes de 40–66 fotos sem cota).
 
 ## Se acontecer (gatilhos, não tarefas)
