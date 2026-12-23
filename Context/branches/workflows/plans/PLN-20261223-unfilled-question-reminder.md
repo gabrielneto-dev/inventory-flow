@@ -34,8 +34,8 @@ related: [CTX-FCT-20261216-serial-identification-groups, CTX-FCT-20261221-creden
 - Ficaram 2 lembretes no grupo (o primeiro sem citação).
 - A ❓ de 16/12 foi incluída à mão em `ure - log fotos` (linha id 426, `pego_por` = `backfill-lembrete`, participante preenchido por workflow temporário arquivado `0uUhvvL8POkIZsbY`). O lembrete das 17h vai cobrá-la até alguém completar a linha.
 
-## Roteador (pendente de publicação)
-- Rascunho do Roteador (`lliKT21ZjkfrQZiS`): `Fila: Gravar` grava `participante` = `body.data.key.participant` (o mesmo campo que a reação ⏳ já usa). **Não publicado**: publicar exige OK do usuário. Até publicar, fotos novas ficam sem participante e o lembrete sai sem autor na citação.
+## Roteador (publicado em 23/12, `e58323d8`)
+- Rascunho do Roteador (`lliKT21ZjkfrQZiS`): `Fila: Gravar` grava `participante` = `body.data.key.participant` (o mesmo campo que a reação ⏳ já usa). Publicado com OK do usuário (`e58323d8`; diff conferido: só esse nó mudou). Cópia em `backups/n8n/IV-Roteador_e58323d8_2026-12-23.json` (gerada da `08bc9c31` com a mesma mudança). **Falta conferir** o participante na primeira foto real.
 - Desfazer: republicar o Roteador `08bc9c31`.
 
 ## Limites

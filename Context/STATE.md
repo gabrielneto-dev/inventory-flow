@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
 Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 
-> **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **não publicado**. Coluna `participante` criada em `ure - log fotos`. **Roteador: rascunho ≠ publicada** (rascunho grava o participante; publicar depende do OK do usuário) → `CTX-PLN-20261223-unfilled-question-reminder`.
+> **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **não publicado**. Coluna `participante` criada em `ure - log fotos`. Roteador `e58323d8` publicado com OK do usuário: a fila grava o participante (desfazer: republicar `08bc9c31`) → `CTX-PLN-20261223-unfilled-question-reminder`.
 > **23/12:** primeira ❓ real conferida (28290, 16/12): link certo para a foto; a linha continua sem categoria/fabricante/modelo → `CTX-FCT-20261216-serial-identification-groups`.
 > **23/12:** pendência do tablet 4AC868K6A ("Sobre o aplicativo") encerrada: a linha não existe mais. As planilhas e a foto da 49700 de 16/12 estão na lixeira; a planilha viva da 49700 é de 15/12 e não tem esse serial.
 > **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado. A exec. 32084 guarda a leitura de antes; o usuário decidiu mantê-la.
@@ -31,13 +31,13 @@ Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 ## Working
 - Fluxo foto → Roteador grava na fila + ⏳ → IV - Fila de Fotos (a cada 10 s, até 5 por vez) → Inventário baixa a foto → Gemini → validação → planilha → reação final → foto no Drive.
 - **Produção (22/12):**
-  - Roteador **`8505604a`** (`lliKT21ZjkfrQZiS`) = `08bc9c31`;
+  - Roteador **`e58323d8`** (`lliKT21ZjkfrQZiS`) = `08bc9c31` + grava `participante` (23/12);
   - IV - Fila de Fotos **`2bf421a7`** (`6RywuICUu6fpKEFa`) = `bca7461e`, 5 vagas;
   - IV - Inventário **`2e0b5299`** (`ZPSEPiNXGXbLJ2FJ`) = `00187900` + correção da planilha duplicada;
   - IV - Edição por Resposta **`8f277dc3`** (`781Y5g5bWcdQYdA2`);
   - IV - Alerta de Credenciais **`dda7d79b`** (`SlC9xfeyhO7m2drq`), a cada 15 min;
   - Config Grupos `0f9583bd`, Cofigs **`eccc2368`** (`QJo08P73HogrZaTY`), Config Escolas `b6fcd732`.
-  - Rascunho = publicada, **exceto o Roteador** (23/12: rascunho grava `participante`; publicada continua `08bc9c31`).
+  - Rascunho = publicada.
 - **Cota que persiste devolve a foto à fila** (status `espera`, até 2 vezes) → `CTX-FCT-20261220-quota-returns-to-queue`.
 - **Erro de rede ou DNS também devolve**, no Drive, na cópia da planilha, no download, no Gemini e na gravação. O serial IPC lido pelo Gemini vira 1PC → `CTX-PLN-20261221-network-errors-and-ipc`.
 - **Legenda e resposta:** `🟢🟢 texto` = Disponível / Bom / descrição; só texto = Disponível / Mau uso; erro → 👀. Resposta à foto altera a linha pelo serial → `CTX-FCT-20261222-caption-and-reply-format`.
