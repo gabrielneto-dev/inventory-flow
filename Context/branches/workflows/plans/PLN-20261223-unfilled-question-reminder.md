@@ -42,5 +42,8 @@ related: [CTX-FCT-20261216-serial-identification-groups, CTX-FCT-20261221-creden
 - Só cobra ❓ registradas em `ure - log fotos` (desde a fila, 19/12, mais a de 16/12 incluída à mão).
 - Só olha linhas ❓ (sem regra de serial). Outras linhas vazias não são cobradas.
 
-## Falta conferir
-- Primeira rodada automática (23/12, 17h) e o participante gravado na primeira foto real depois do Roteador `e58323d8`.
+## Conferido
+- 23/12 17h00, exec. 38289 (automática): uma só cobrança, 28290 linha 10 (serial 07ZL9QAJ600792), citando a foto no grupo certo. Sucesso.
+
+## Não testado
+- `participante` numa foto real nova: nenhuma foto real chegou entre a publicação do Roteador `e58323d8` e 23/12 17h. Fica como gatilho em `STATE.md`, não como tarefa.

@@ -5,7 +5,7 @@ Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
 Estado do n8n conferido em: 23/12/2026 ~14h50 BRT
 
 > **23/12, ~15h:** pendências encerradas a pedido do usuário ("resolva todas"). Sobras de teste na lixeira (3 planilhas TESTE CLAUDE, pasta TESTE CLAUDE API) e 2 workflows de teste arquivados. Memória medida pelo cgroup: 516 MiB em uso real, sem OOM → plano de memória encerrado. DNS comprovado no reinício real de 22/12 22h05 (voltou sozinho em ≤15 min). Credenciais do Google encerradas: o Alerta vigia a cada 15 min. O que sobrou virou gatilho ("se acontecer"), não tarefa.
-> **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **publicado** (`a16e165d`), primeira rodada automática 23/12 às 17h. Coluna `participante` criada em `ure - log fotos`. Roteador `e58323d8` publicado com OK do usuário: a fila grava o participante (desfazer: republicar `08bc9c31`) → `CTX-PLN-20261223-unfilled-question-reminder`.
+> **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **publicado** (`a16e165d`), primeira rodada automática 23/12 às 17h **conferida** (exec. 38289: cobrou só a 28290 linha 10, citando a foto). Coluna `participante` criada em `ure - log fotos`. Roteador `e58323d8` publicado com OK do usuário: a fila grava o participante (desfazer: republicar `08bc9c31`) → `CTX-PLN-20261223-unfilled-question-reminder`.
 > **23/12:** primeira ❓ real conferida (28290, 16/12): link certo para a foto; a linha continua sem categoria/fabricante/modelo → `CTX-FCT-20261216-serial-identification-groups`.
 > **23/12:** pendência do tablet 4AC868K6A ("Sobre o aplicativo") encerrada: a linha não existe mais. As planilhas e a foto da 49700 de 16/12 estão na lixeira; a planilha viva da 49700 é de 15/12 e não tem esse serial.
 > **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado. A exec. 32084 guarda a leitura de antes; o usuário decidiu mantê-la.
@@ -119,9 +119,10 @@ Nenhuma (23/12).
 - **Queda por memória ou repouso (anon) acima de ~800 MiB:** reabrir `CTX-PLN-20261215-n8n-memory-headroom`.
 - **Reinício do servidor e DNS sem voltar em 15 min:** `sudo docker restart n8n-n8n-1 n8n-runners-1`.
 - **Técnico errando legenda/resposta (👀):** ver `ure - log edicoes` e explicar o formato → `CTX-FCT-20261222-caption-and-reply-format`.
+- **Foto real com ❓ sem `participante` em `ure - log fotos`:** o lembrete dela sai sem citar a foto; ver o nó `Fila: Gravar` do Roteador `e58323d8`. (Ainda não houve foto real depois de 23/12 00h para conferir.)
 - **Lembrete de ❓ cobrando algo errado:** despublicar `xMXqWn7MyGF0sKWs` → `CTX-PLN-20261223-unfilled-question-reminder`.
 - Decisões que só mudam com pedido do usuário: reaplicar a 5b (precisa recriar `ure - fila trava`); rotação da apikey (`CTX-DEC-20261214-defer-apikey-rotation`).
 
 ## Next likely steps
-- **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`. Próximo id de teste: `TESTE-CLAUDE-0609`.
+- Nenhum passo agendado. Próximo id de teste: `TESTE-CLAUDE-0609`.
 - Depois disso, só a próxima prioridade que o usuário escolher.
