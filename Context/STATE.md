@@ -4,7 +4,7 @@ Last updated: 2026-12-23
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
 Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 
-> **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **não publicado**. Coluna `participante` criada em `ure - log fotos`. Roteador `e58323d8` publicado com OK do usuário: a fila grava o participante (desfazer: republicar `08bc9c31`) → `CTX-PLN-20261223-unfilled-question-reminder`.
+> **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **publicado** (`a16e165d`), primeira rodada automática 23/12 às 17h. Coluna `participante` criada em `ure - log fotos`. Roteador `e58323d8` publicado com OK do usuário: a fila grava o participante (desfazer: republicar `08bc9c31`) → `CTX-PLN-20261223-unfilled-question-reminder`.
 > **23/12:** primeira ❓ real conferida (28290, 16/12): link certo para a foto; a linha continua sem categoria/fabricante/modelo → `CTX-FCT-20261216-serial-identification-groups`.
 > **23/12:** pendência do tablet 4AC868K6A ("Sobre o aplicativo") encerrada: a linha não existe mais. As planilhas e a foto da 49700 de 16/12 estão na lixeira; a planilha viva da 49700 é de 15/12 e não tem esse serial.
 > **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado. A exec. 32084 guarda a leitura de antes; o usuário decidiu mantê-la.
@@ -36,6 +36,7 @@ Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
   - IV - Inventário **`2e0b5299`** (`ZPSEPiNXGXbLJ2FJ`) = `00187900` + correção da planilha duplicada;
   - IV - Edição por Resposta **`8f277dc3`** (`781Y5g5bWcdQYdA2`);
   - IV - Alerta de Credenciais **`dda7d79b`** (`SlC9xfeyhO7m2drq`), a cada 15 min;
+  - IV - Lembrete de ❓ **`a16e165d`** (`xMXqWn7MyGF0sKWs`), dias úteis às 17h;
   - Config Grupos `0f9583bd`, Cofigs **`eccc2368`** (`QJo08P73HogrZaTY`), Config Escolas `b6fcd732`.
   - Rascunho = publicada.
 - **Cota que persiste devolve a foto à fila** (status `espera`, até 2 vezes) → `CTX-FCT-20261220-quota-returns-to-queue`.
@@ -122,6 +123,7 @@ Nenhum.
 00. Etapa 5b testada e desfeita (`CTX-EXP-20261222-queue-wake-5b`); reaplicar só se o usuário pedir. A 5c (gravação em lote) fica adiada até aparecer cota do Sheets. Nós do Google no Cofigs e no Config: perguntar antes.
 0. Grupos novos, uma semana (conferido em 23/12): a primeira ❓ real (16/12, 28290) tem o link certo para a foto, mas ficou sem categoria/fabricante/modelo. Desde a fila (19/12), Tablet's e Educatron's não tiveram nenhuma foto real, e o Notebook's só teve os testes do usuário. Decidir se a ❓ sem preencher precisa de lembrete.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
+0a1. **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`.
 0b. Acompanhar o uso real da legenda e da resposta pelos técnicos (`ure - log edicoes`, reações 👀) → `CTX-FCT-20261222-caption-and-reply-format`.
 1. Lotes 5/10/22/40 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
 2. Mais heap só se o uso parado passar de ~800 MiB (`CTX-PLN-20261215-n8n-memory-headroom`).

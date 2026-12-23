@@ -4,7 +4,7 @@ type: plan
 title: Lembrete das ❓ que ficam sem categoria/fabricante/modelo
 branch: workflows
 tags: [n8n, workflow, whatsapp, google-sheets, groups]
-status: in-progress
+status: completed
 confidence: medium
 created_at: 2026-12-23
 updated_at: 2026-12-23
@@ -17,13 +17,13 @@ related: [CTX-FCT-20261216-serial-identification-groups, CTX-FCT-20261221-creden
 - O bot **responde à própria foto ❓** no grupo em que ela chegou.
 - **Dias úteis às 17h** (São Paulo), repetindo enquanto a linha estiver vazia.
 
-## Workflow `IV - Lembrete de ❓` (`xMXqWn7MyGF0sKWs`, pasta Inventory Flow, **não publicado**)
+## Workflow `IV - Lembrete de ❓` (`xMXqWn7MyGF0sKWs`, pasta Inventory Flow, **publicado `a16e165d` em 23/12** com OK do usuário)
 1. `Dias úteis 17h` (cron `0 17 * * 1-5`, fuso `America/Sao_Paulo`) ou `Teste Manual`.
 2. `Buscar Fotos ❓`: `ure - log fotos` com emoji ❓ e status `feito`, mais recente primeiro.
 3. `Buscar Grupos` + `Montar Candidatos`: nome do grupo → JID (`ure - config inventory`); um item por planilha+serial (fica o envio mais recente).
 4. `Drive: Na Lixeira?`: planilha na lixeira, sem acesso ou erro → não cobra.
 5. `Ler Planilha` (`A:I` da aba) + `Ainda Vazia?`: acha a linha pelo serial (H no Hardware, F na TVs). Cobra se faltar D/E/F (Hardware) ou D/E (TVs). Linha apagada ou completa → não cobra.
-6. `Responder à Foto`: `sendText` com `quoted` = `{ key: { id, remoteJid, fromMe: false, participant }, message: { imageMessage: { caption: '' } } }`, 1 envio a cada 3 s, erro não para o fluxo. Ligado no rascunho; o workflow continua **não publicado**.
+6. `Responder à Foto`: `sendText` com `quoted` = `{ key: { id, remoteJid, fromMe: false, participant }, message: { imageMessage: { caption: '' } } }`, 1 envio a cada 3 s, erro não para o fluxo. Rascunho = publicada. Cópia em `backups/n8n/IV-Lembrete-de-Interrogacao_a16e165d_2026-12-23.json`. Desfazer: despublicar.
 - Participante vem da coluna nova `participante` de `ure - log fotos` (23/12). Sem participante, a citação sai sem autor (não testado).
 - Texto: "🔔 *Lembrete:* este equipamento (serial X) ainda está sem categoria, fabricante e modelo na planilha da escola CIE. Complete a linha N: <link da planilha na linha>".
 
@@ -41,3 +41,6 @@ related: [CTX-FCT-20261216-serial-identification-groups, CTX-FCT-20261221-creden
 ## Limites
 - Só cobra ❓ registradas em `ure - log fotos` (desde a fila, 19/12, mais a de 16/12 incluída à mão).
 - Só olha linhas ❓ (sem regra de serial). Outras linhas vazias não são cobradas.
+
+## Falta conferir
+- Primeira rodada automática (23/12, 17h) e o participante gravado na primeira foto real depois do Roteador `e58323d8`.
