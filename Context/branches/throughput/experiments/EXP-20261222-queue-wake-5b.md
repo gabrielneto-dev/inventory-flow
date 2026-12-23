@@ -87,3 +87,6 @@ O usuário **desfez a 5b** (motivo não declarado). Mantida só a correção da 
 ## Sobras
 - Tabela `ure - fila trava` (sem uso) e workflows `TESTE CLAUDE - trava da fila` (`u3C3ckF8ywSZiRA7`) e `TESTE CLAUDE - dispara trava` (`m94CXQtn45VsJxkD`): podem ser apagados a pedido do usuário.
 - Planilha 27285 do INVENTÁRIO 1 com 40 linhas de teste e as fotos no Drive. As planilhas 27285 anteriores foram para a lixeira.
+
+## 23/12
+A Data Table `ure - fila trava` (`xCkDJP5FqzZJFPZ1`) foi apagada a pedido do usuário. Para reaplicar a 5b, recriar a tabela (colunas `nome`, `dono`, `ate`; linhas `fila` e `teste`) e trocar o id na Fila `4b4fac9b` e nos outros workflows da 5b.

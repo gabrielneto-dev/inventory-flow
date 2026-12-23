@@ -46,7 +46,7 @@ Estado do n8n conferido em: 23/12/2026 ~14h50 BRT
 - **Desfazer a legenda de duas bolinhas:** (perde a correção da planilha duplicada) republicar o Inventário `6360610b`, o Roteador `21bc9ddf` e a Edição `ada74e6b` (formato de 21/12). Tirar de vez: Inventário `5b017729` + Roteador `d1b7b216` e despublicar Edição e Alerta.
 - **Planilha duplicada recém-criada:** se as cópias extras do CIE têm menos de 2 min, o `Resolver Planilha` usa a mais antiga em vez de ⚠️. Para tirar: republicar o Inventário `00187900`.
 - **Comando repetido no Configs:** o Cofigs guarda o id de cada comando em `ure - comandos` e ignora o mesmo id de novo. Para desfazer: republicar o Cofigs `2479a993` → `CTX-FCT-20261222-cofigs-command-dedup`.
-- **Reaplicar a 5b:** republicar Fila `4b4fac9b`, Roteador `613e4a77` e Inventário `7894baf9` → `CTX-EXP-20261222-queue-wake-5b`.
+- **Reaplicar a 5b:** antes, recriar a Data Table `ure - fila trava` (colunas `nome`, `dono`, `ate`; apagada em 23/12) e trocar o id dela nos workflows; depois republicar Fila `4b4fac9b`, Roteador `613e4a77` e Inventário `7894baf9` → `CTX-EXP-20261222-queue-wake-5b`.
 - **Voltar a fila para 3 vagas:** republicar a Fila `fb592958`.
 - **Desfazer a correção de rede:** republicar o Inventário `240cb35b` (perde a legenda).
 - **Desfazer a 5a:** republicar o Inventário `78fb0671` e depois a Fila `4f4c520a` (volta a 3 vagas).
@@ -109,7 +109,7 @@ Nenhuma. A do `waitForSubWorkflow` foi encerrada em 23/12 (resolvida pela fila p
 
 ## Pending user actions
 Nenhuma (23/12).
-- Ficaram de propósito: a tabela `ure - fila trava` (serve para reaplicar a 5b), a linha `TESTE-CLAUDE-0605` de `ure - comandos` (não atrapalha). Em 23/12, a pedido do usuário, foram para a lixeira as ~270 fotos de teste de `INVENTÁRIO 1 / IMAGENS / DISPOSITIVOS` (20–22/12) e as planilhas 27285 e 27054 do `INVENTÁRIO 1`; ficaram só as pastas. Um teste novo no inventário 1 recria a planilha da escola.
+- Sobras de teste: nenhuma. Em 23/12, a pedido do usuário, foram apagadas a tabela `ure - fila trava` (só o workflow de teste arquivado a usava) e a linha `TESTE-CLAUDE-0605` de `ure - comandos`. Também em 23/12, a pedido do usuário, foram para a lixeira as ~270 fotos de teste de `INVENTÁRIO 1 / IMAGENS / DISPOSITIVOS` (20–22/12) e as planilhas 27285 e 27054 do `INVENTÁRIO 1`; ficaram só as pastas. Um teste novo no inventário 1 recria a planilha da escola.
 - Mais cota do Sheets: não é preciso (lotes de 40–66 fotos sem cota).
 
 ## Se acontecer (gatilhos, não tarefas)
@@ -120,7 +120,7 @@ Nenhuma (23/12).
 - **Reinício do servidor e DNS sem voltar em 15 min:** `sudo docker restart n8n-n8n-1 n8n-runners-1`.
 - **Técnico errando legenda/resposta (👀):** ver `ure - log edicoes` e explicar o formato → `CTX-FCT-20261222-caption-and-reply-format`.
 - **Lembrete de ❓ cobrando algo errado:** despublicar `xMXqWn7MyGF0sKWs` → `CTX-PLN-20261223-unfilled-question-reminder`.
-- Decisões que só mudam com pedido do usuário: reaplicar a 5b; rotação da apikey (`CTX-DEC-20261214-defer-apikey-rotation`).
+- Decisões que só mudam com pedido do usuário: reaplicar a 5b (precisa recriar `ure - fila trava`); rotação da apikey (`CTX-DEC-20261214-defer-apikey-rotation`).
 
 ## Next likely steps
 - **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`. Próximo id de teste: `TESTE-CLAUDE-0609`.
