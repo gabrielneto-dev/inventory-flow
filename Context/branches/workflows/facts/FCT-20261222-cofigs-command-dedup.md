@@ -30,7 +30,8 @@ Entre o `Parser` e o resto do fluxo (`If` e `Digitando`):
 ## Testes (22/12, rascunho, grupo e instância falsos, workflow `m94CXQtn45VsJxkD`)
 - Exec. 30006 (1ª entrega, id `TESTE-CLAUDE-0605`, `/menu`): registrou (linha id 1) e seguiu até o envio do menu (404 esperado: instância falsa).
 - Exec. 30010 (mesmo id de novo): parou no `Comando Novo?`, sem resposta.
-- **Não testado:** entrega duplicada real do Evolution; tabela falhando de verdade.
+- **Produção (22/12, 23h43, `#2 2` no Configs):** o Evolution entregou a mesma mensagem duas vezes, com 9 s de diferença. Exec. 31989 registrou (linha id 2) e respondeu; exec. 31992 achou a linha e parou no `Comando Novo?`. No grupo apareceu uma resposta só.
+- **Não testado:** tabela falhando de verdade; duas cópias no mesmo segundo.
 
 ## Desfazer
 Republicar o Cofigs `2479a993` (a tabela pode ficar; fica sem uso). Cópias em `backups/n8n/IV-Cofigs_2479a993_2026-12-14.json` e `IV-Cofigs_eccc2368_2026-12-22.json` (nesta, o número e o LID do bot estão trocados por `<NUMERO_DO_BOT>` e `<LID_DO_BOT>`).

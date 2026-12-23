@@ -2,8 +2,9 @@
 
 Last updated: 2026-12-22
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
-Estado do n8n conferido em: 22/12/2026 ~18:30 BRT (21:30 UTC)
+Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 
+> **22/12, 23h43:** `#2 2` no Configs: o Evolution entregou o comando **duas vezes** (9 s de diferença, mesmo id); o Cofigs respondeu só uma (exec. 31989 respondeu, 31992 parou no `Comando Novo?`). WhatsApp confirmado depois da recriação do Evolution. Inventário continua 2.
 > **22/12, ~18h15:** o Cofigs passou a ignorar comando repetido pelo Evolution (Cofigs `eccc2368`, tabela `ure - comandos`); testado com grupo falso → `CTX-FCT-20261222-cofigs-command-dedup`.
 > **22/12, ~18h:** DNS dos containers fixado no compose do servidor de casa (n8n, runners, Evolution, cloudflared), e IP virou `BIND_IP` no `.env`; aplicado e conferido → `CTX-FCT-20261220-docker-dns-after-reboot`. Checklist para migrar a stack: `CTX-FCT-20261214-n8n-hosting`.
 > **22/12, fim da tarde:** a 5b (acordar a Fila + trava) foi testada com 106 fotos reais (lote de 40 em 2 min 59 s) e **desfeita a pedido do usuário**. Ficou a correção da ⚠️ `planilha_duplicada` em planilha recém-criada (Inventário `2e0b5299`) → `CTX-EXP-20261222-queue-wake-5b`.
@@ -19,7 +20,7 @@ Estado do n8n conferido em: 22/12/2026 ~18:30 BRT (21:30 UTC)
 - **Legenda, resposta e alerta de credenciais:** publicados e testados (21–22/12).
 - **Fila com 5 vagas:** publicada e testada em 22/12. A 5c foi adiada porque o Sheets está longe da cota.
 - **5b (acordar a Fila):** testada em 22/12 e desfeita pelo usuário; a correção da planilha duplicada ficou.
-- **Cofigs sem resposta dupla:** publicado e testado com grupo falso em 22/12.
+- **Cofigs sem resposta dupla:** publicado em 22/12; testado com grupo falso e aprovado com uma entrega duplicada real às 23h43.
 - **Agora:** a próxima prioridade que o usuário escolher.
 - **Regra do usuário:** só avançar quando a etapa atual estiver "em excelência". Testar tudo e não deixar pontas soltas.
 
@@ -68,8 +69,8 @@ Estado do n8n conferido em: 22/12/2026 ~18:30 BRT (21:30 UTC)
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
 - Correção da planilha duplicada em produção sem a 5b (só testada junto com ela).
-- Cofigs com entrega duplicada **real** do Evolution e com a tabela `ure - comandos` falhando (só testado com grupo falso, exec. 30006/30010).
-- DNS fixo no compose depois de um reinício real do servidor; conexão do WhatsApp depois da recriação do Evolution em 22/12 (só a API foi conferida).
+- Cofigs com a tabela `ure - comandos` falhando (a entrega duplicada real foi aprovada em 22/12, exec. 31989/31992).
+- DNS fixo no compose depois de um reinício real do servidor.
 
 ## Broken / limited
 - **Queda de rede maior que ~10 min ainda termina em ⚠️:** são 2 devoluções de 3–4 min cada.
@@ -110,7 +111,6 @@ Nenhum.
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
 - Opcional: apagar a Data Table `ure - fila trava` e os workflows de teste `u3C3ckF8ywSZiRA7` e `m94CXQtn45VsJxkD` ("TESTE CLAUDE - dispara Cofigs/trava"), e a linha `TESTE-CLAUDE-0605` de `ure - comandos` (só com pedido).
-- Mandar `#2 2` no Configs: confirma o WhatsApp depois da recriação do Evolution e testa o Cofigs novo em produção.
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
 - Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
 - Servidor novo, sem acesso vindo da internet: adiado, o usuário ainda não tem acesso a ele. O redirect `localhost:5678` já está no Google Cloud. Avisar quando tiver SSH; combinar como o agente vai acessar o n8n (`CTX-DEC-20261221-google-oauth-in-production`). O usuário vai reaproveitar os mesmos compose: seguir o checklist de migração em `CTX-FCT-20261214-n8n-hosting` (volumes, chave de criptografia, túnel).
