@@ -52,4 +52,4 @@ Planilha com exatamente as 2 linhas certas.
 - Planilha "27054 - ADELINO BERTANI - INVENTÁRIO" e 3 fotos (`…DE0572`, `ERRO-SERIAL …DE0574`, `…DE0575`).
 - A linha e a foto de `0ANS9QCY512326A` na 27285.
 
-- **23/12:** as fotos de teste de `INVENTÁRIO 1 / IMAGENS / DISPOSITIVOS` foram para a lixeira (pedido do usuário). As planilhas 27054 e 27285 de `INVENTÁRIO 1` ficaram.
+- **23/12:** as fotos de teste de `INVENTÁRIO 1 / IMAGENS / DISPOSITIVOS` foram para a lixeira (pedido do usuário). As planilhas 27054 e 27285 de `INVENTÁRIO 1` também.
