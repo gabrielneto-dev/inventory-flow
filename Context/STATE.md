@@ -124,6 +124,6 @@ Nenhum.
 0. Grupos novos, uma semana (conferido em 23/12): a primeira ❓ real (16/12, 28290) tem o link certo para a foto, mas ficou sem categoria/fabricante/modelo. Desde a fila (19/12), Tablet's e Educatron's não tiveram nenhuma foto real, e o Notebook's só teve os testes do usuário. Lembrete criado e publicado em 23/12 (item 0a1).
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0a1. **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`.
-0b. Acompanhar o uso real da legenda e da resposta pelos técnicos (`ure - log edicoes`, reações 👀) → `CTX-FCT-20261222-caption-and-reply-format`.
+0b. Acompanhar o uso real da legenda e da resposta pelos técnicos (`ure - log edicoes`, reações 👀) → `CTX-FCT-20261222-caption-and-reply-format`. Conferido em 23/12 às 10h: desde 22/12, nenhuma foto nem resposta real de técnico, e nenhuma execução com erro.
 1. Lotes 5/10/22/40 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
 2. Mais heap só se o uso parado passar de ~800 MiB (`CTX-PLN-20261215-n8n-memory-headroom`).
