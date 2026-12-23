@@ -73,7 +73,7 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 ## Andamento (19/12)
 - Item 1: Sheets e Drive do Inventário por HTTP, publicado (`CTX-FCT-20261219-google-nodes-as-http`). Cofigs/Config ainda com nós do Google.
 - Fase 2: aprovada pelo usuário (N = 3, a cada 10 s, 3 tentativas, mesma tabela) e **em produção** (`CTX-DEC-20261219-own-photo-queue`, `CTX-FCT-20261219-own-queue-live`).
-- Fase 0 (medir) não feita; fase 1.1 (webhook sem base64) é a próxima: depende do usuário.
+- Fase 0 (medir) não feita. Fase 1.1 (webhook sem base64) **concluída em 19/12** (`CTX-PLN-20261214-webhook-without-base64`); a nota original dizia "próxima" (corrigido em 23/12).
 - Ainda não feito da fase 2: cota devolvendo a foto à fila, Roteador acordar o processador, gravação em lote por planilha.
 
 ## Andamento (20–21/12)
@@ -94,3 +94,7 @@ Cada fase: rascunho → teste com payload "AAAA"/planilha TESTE → OK do usuár
 - **5c adiada:** sem cota do Sheets, gravar em lote não traz ganho hoje. Reabrir se aparecer 429 de leitura ou gravação (por exemplo, com várias escolas ao mesmo tempo).
 - **5b é a próxima melhoria de ritmo:** as vagas ficam paradas até a próxima batida de 10 s, enquanto cada foto leva ~15–20 s (inferência).
 - **5b testada e desfeita (22/12, fim da tarde):** acordar a Fila + trava em `ure - fila trava`. Lote de 40 em 2 min 59 s, sem perda depois da correção da planilha duplicada; pico de 712–776 MiB; primeiro 429 do Gemini e DNS na rajada. O usuário desfez (motivo não declarado); a correção da planilha ficou (Inventário `2e0b5299`). Ver `CTX-EXP-20261222-queue-wake-5b`.
+
+## Situação em 23/12
+- Feito: 1.1 (sem base64), 1.2 (Inventário por HTTP), fase 2 (fila, 5 vagas, cota/rede voltam à fila).
+- Sobra, tudo opcional ou do usuário: 1.3 (Sheets do Cofigs e dos Config por HTTP; pouco volume e a credencial já é a mesma do app em produção, então ganho pequeno), 1.4 (heap, só se o repouso passar de ~800 MiB), 5b (desfeita pelo usuário), 5c (adiada até aparecer cota), fase 3 (exposição, junto da mudança de servidor).
