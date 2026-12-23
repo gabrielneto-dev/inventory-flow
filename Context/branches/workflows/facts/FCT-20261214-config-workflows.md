@@ -7,9 +7,9 @@ tags: [n8n, workflow, config-state, school]
 status: active
 confidence: high
 created_at: 2026-12-14
-updated_at: 2026-12-14
+updated_at: 2026-12-22
 source_ids: [CTX-SRC-20261214-handoff-iv]
-related: [CTX-DEC-20261214-global-config-state, CTX-FCT-20261214-data-tables]
+related: [CTX-DEC-20261214-global-config-state, CTX-FCT-20261214-data-tables, CTX-FCT-20261222-cofigs-command-dedup]
 ---
 
 # Workflows de configuração
@@ -25,3 +25,6 @@ related: [CTX-DEC-20261214-global-config-state, CTX-FCT-20261214-data-tables]
 - `#2 <n> [criar]` — troca o inventário atual; `criar` cria o inventário N.
 
 Estado é global: vale para todos os grupos e técnicos.
+
+## Comando repetido (22/12)
+Desde a versão `eccc2368`, o Cofigs ignora um comando cujo id de mensagem já foi visto (tabela `ure - comandos`): ver `CTX-FCT-20261222-cofigs-command-dedup`.
