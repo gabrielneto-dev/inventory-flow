@@ -82,4 +82,4 @@ Cópia temporária do Inventário: `Analisar imagem` e `Inserir na Planilha` for
 - **BAIXO:** o Cofigs não descarta comando repetido. Na rodada 1, o primeiro `#2 1` chegou 2 vezes, com ~4,5 min de atraso e o mesmo id de mensagem, durante a queda de rede, e o bot respondeu 2 vezes.
 - **BAIXO:** recriação concorrente da planilha gera cópias extras, que vão para a lixeira sozinhas, sem perda.
 - **BAIXO:** enquanto a linha está `na_fila` ou `processando`, a coluna `mensagem` guarda o payload com a chave de mídia. Ela é limpa no `feito`.
-- **BAIXO:** uma linha `sombra` antiga de 19/12 (id 5, mensagem real do Samsung 4) ainda guarda o payload completo. As `sombra` TESTE 0513/0515/0516 são inertes. Limpar o campo da id 5 depende de decisão do usuário; o MCP não altera linhas (precisaria de um workflow temporário).
+- **BAIXO:** uma linha `sombra` antiga de 19/12 (id 5, mensagem real do Samsung 4) ainda guarda o payload completo. As `sombra` TESTE 0513/0515/0516 são inertes. **Limpo em 22/12** a pedido do usuário, por um workflow temporário (`noBQGZZ9eKBtssXk`, exec. 32084, arquivado): 2113 → 0 caracteres; a linha continua.
