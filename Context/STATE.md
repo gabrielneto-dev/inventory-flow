@@ -68,7 +68,7 @@ Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 - Etapa 5a com cota **real**, e foto real liberada de uma `espera`. O erro do Gemini e da gravação só foi simulado.
 - Texto real dos erros de rede (simulado nos testes da `5b017729`).
 - Credenciais do Google durarem mais de 7 dias (conferir depois de 28/12).
-- Alerta de credenciais com queda real; resposta à foto na aba TVs e Educatrons; legenda com uma bolinha só em foto real.
+- Alerta de credenciais com queda real; resposta à foto na aba TVs e Educatrons com foto real (sintética passou em 23/12); legenda com uma bolinha só em foto real.
 - Gatilhos das planilhas de configuração depois de uma edição, com a credencial nova.
 - Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
@@ -119,7 +119,7 @@ Nenhum.
 - Opcional: mandar para a lixeira as sobras dos testes de 22/12 no `INVENTÁRIO 1`: a planilha 27285 atual (40 linhas) e as fotos (`CTX-EXP-20261222-queue-wake-5b`). As planilhas 27285 anteriores já estão na lixeira.
 
 ## Next likely steps
-000. **Depois de 28/12:** conferir se as credenciais do Google continuam funcionando e concluir `CTX-PLN-20261216-stable-google-auth`. Próximo id de teste: `TESTE-CLAUDE-0606`.
+000. **Depois de 28/12:** conferir se as credenciais do Google continuam funcionando e concluir `CTX-PLN-20261216-stable-google-auth`. Próximo id de teste: `TESTE-CLAUDE-0609`.
 00. Etapa 5b testada e desfeita (`CTX-EXP-20261222-queue-wake-5b`); reaplicar só se o usuário pedir. A 5c (gravação em lote) fica adiada até aparecer cota do Sheets. Nós do Google no Cofigs e no Config ficam como estão (plano de sobrecarga encerrado em 23/12).
 0. Grupos novos, uma semana (conferido em 23/12): a primeira ❓ real (16/12, 28290) tem o link certo para a foto, mas ficou sem categoria/fabricante/modelo. Desde a fila (19/12), Tablet's e Educatron's não tiveram nenhuma foto real, e o Notebook's só teve os testes do usuário. Lembrete criado e publicado em 23/12 (item 0a1).
 0a1. **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`.

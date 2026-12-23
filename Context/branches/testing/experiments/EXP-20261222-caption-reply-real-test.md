@@ -7,7 +7,7 @@ tags: [testing, whatsapp, workflow, google-sheets]
 status: completed
 confidence: high
 created_at: 2026-12-22
-updated_at: 2026-12-22
+updated_at: 2026-12-23
 source_ids: []
 related: [CTX-FCT-20261222-caption-and-reply-format, CTX-FCT-20261214-safe-test-procedure, CTX-FCT-20261220-test-agent-and-simulated-errors]
 depends_on: []
@@ -42,7 +42,19 @@ revisit_at: null
 | Resposta só texto | `ok teste claude` | Sem reação, nada mudou |
 
 - Planilha conferida pelo CSV: 53 linhas, 53 seriais distintos. Nenhuma execução com erro.
-- **Não testado:** estado da linha 512382Z antes da resposta (só o ✅); resposta na aba TVs e Educatrons; legenda com uma bolinha só em foto real.
+- **Não testado:** estado da linha 512382Z antes da resposta (só o ✅); legenda com uma bolinha só em foto real. (Resposta na aba TVs: testada com dados sintéticos em 23/12, abaixo.)
+
+## Resposta na aba TVs e Educatrons, sintética (23/12 ~11h10 BRT)
+- Roteador publicado (`e58323d8`) em execução manual com payload de resposta (`TESTE-CLAUDE-0606` a `0608`), citando a foto sintética `TESTE-CLAUDE-0586` (serial `TESTECLAUDETV1`, linha 4 da planilha de teste `1JSDkNu…`). Grupo fictício: nenhuma reação chegou a grupo real ("reação não enviada").
+
+| Resposta | Resultado | Células gravadas |
+|---|---|---|
+| `🔴🟡 tela trincada teste TV` | ✅ (exec. 36159) | G4 Inservível, H4 Desgaste natural, O4 texto |
+| `🟢 voltou a ligar teste TV` | ✅ (exec. 36171) | G4 Disponível, O4 texto; H4 ficou |
+| `🟡🟢 erro teste TV` | 👀, nada gravado (exec. 36174) | — |
+
+- DESCRIÇÃO não foi tocada nos dois casos ✅. O cabeçalho conferido pelo fluxo bateu. `Reler Linha` confirmou o serial na linha 4.
+- **Não testado:** resposta na aba TVs com foto e grupo reais.
 
 ## Como mandar foto com legenda pelo WhatsApp Web (Claude in Chrome)
 - O `input[type=file]` visível de cara (`accept=image/*`, sem `multiple`) é o de **figurinha**: abre um editor sem campo de legenda. Fechar e descartar.
