@@ -4,10 +4,10 @@ type: plan
 title: Opções para dar mais folga de memória ao n8n (nada feito)
 branch: infrastructure
 tags: [server, docker, crash, concurrency]
-status: planned
+status: completed
 confidence: medium
 created_at: 2026-12-15
-updated_at: 2026-12-19
+updated_at: 2026-12-23
 related: [CTX-FCT-20261214-n8n-crash-20261214, CTX-FCT-20261214-n8n-hosting, CTX-PLN-20261214-webhook-without-base64, CTX-RES-20261214-n8n-concurrency-limit, CTX-RSK-20261214-restart-kills-executions]
 ---
 
@@ -35,3 +35,8 @@ Regra: não reiniciar nem mudar variáveis sem autorização explícita, e avisa
 ## 19/12 (noite): medido durante um lote de 40
 - Pico de 749,5 MiB de 1 GiB; a fila mantém o lote em ~+70 MiB acima do repouso.
 - **Não há motivo para subir o limite agora.** Reabrir este plano só se o repouso passar de ~800 MiB ou se aparecer queda.
+
+## 23/12: medido de novo e encerrado
+- Sem sudo, pelo cgroup do container (substitui o `docker stats`), 16 h depois do reinício de 22/12 22h05: **anon 516 MiB** + kernel 67 MiB; mais 299 MiB de cache de arquivos, que o kernel libera sozinho. Processo `n8n` com ~600 MB de RSS. Nenhum OOM (`oom 0`, `oom_kill 0`).
+- O repouso não cresceu (era ~545–557 MiB em 22/12). Longe dos ~800 MiB.
+- **Encerrado sem mudança.** Reabrir só se aparecer queda por memória ou o repouso (anon) passar de ~800 MiB.

@@ -7,7 +7,7 @@ tags: [server, docker, dns, crash]
 status: active
 confidence: high
 created_at: 2026-12-20
-updated_at: 2026-12-22
+updated_at: 2026-12-23
 source_ids: []
 related: [CTX-FCT-20261214-n8n-hosting, CTX-RSK-20261214-restart-kills-executions, CTX-PLN-20261221-network-errors-and-ipc]
 depends_on: []
@@ -59,3 +59,9 @@ revisit_at: null
 ## Efeito no fluxo
 - **Desde a `5b017729` (21/12):** erro de DNS devolve a foto à fila, até 2 vezes, com 3–4 min de espera. Só depois disso dá ⚠️. Ver `CTX-PLN-20261221-network-errors-and-ipc`.
 - Uma queda maior que ~10 min ainda termina em ⚠️.
+
+## 23/12: comprovado num reinício real
+- O servidor reiniciou em 22/12 às 22h05 (`who -b`). O n8n subiu às 22h05 e não foi reiniciado de novo.
+- Alerta de Credenciais às 22h06 (exec. 31399): as 4 checagens deram erro de DNS (o host ainda subia a rede). Às 22h21 (exec. 31490) estavam todas ok, **sem `docker restart`**. Depois disso o Configs, o Evolution e o Google funcionaram (comando `#2 2` às 23h43, lembrete às 00h28, gravação no Sheets às 11h de 23/12).
+- Em 20/12 o DNS só voltava com `docker restart`. A correção está comprovada.
+- **Limite:** uma foto que chegar nos primeiros ~15 min depois de um reinício pode terminar em ⚠️ (as 2 devoluções esperam 3–4 min cada).

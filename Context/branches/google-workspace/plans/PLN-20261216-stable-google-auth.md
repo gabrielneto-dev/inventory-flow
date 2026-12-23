@@ -4,9 +4,9 @@ type: plan
 title: Autenticação do Google que não precise reconectar (depois dos 3 grupos novos)
 branch: google-workspace
 tags: [google-sheets, google-drive, security]
-status: in-progress
+status: completed
 created_at: 2026-12-16
-updated_at: 2026-12-21
+updated_at: 2026-12-23
 related: [CTX-DEC-20261221-google-oauth-in-production, CTX-EXP-20261221-new-google-credentials, CTX-FCT-20261214-drive-sheets-structure, CTX-FCT-20261214-sheets-read-quota]
 ---
 
@@ -45,3 +45,8 @@ Desenho provável (descartado em 21/12): Service Account para ler/gravar nas pla
 
 ## Não fazer
 - Não guardar a chave JSON da Service Account em `Context/`, `backups/` ou no Git (repositório público). Só no cofre de credenciais do n8n.
+
+## 23/12: encerrado
+- Feito: app OAuth em produção, 3 credenciais reconectadas em 21/12, alerta de credencial caída a cada 15 min (`CTX-FCT-20261221-credential-alert`).
+- 23/12: Alerta de Credenciais com Drive, Sheets, Sheets Trigger e Gemini ok (exec. 37420, 14h36) e nenhuma execução com erro no dia.
+- A prova de "mais de 7 dias" (28/12 ~16h36) fica **automática**: se uma credencial cair, o Alerta avisa no Configs. Aí é só reconectar no n8n (Credentials → a credencial → Sign in with Google). Não há conferência manual pendente.

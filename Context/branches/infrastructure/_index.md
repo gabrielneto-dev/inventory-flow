@@ -24,7 +24,7 @@ n8n no ar. Queda de 14/12 03:06 UTC: **heap do Node.js esgotado** (~550 MB, exit
 | CTX-FCT-20261214-n8n-crash-20261214 | Fatos da queda |
 | CTX-ASM-20261214-crash-memory-pressure | Hipótese de memória (mecanismo de heap comprovado) |
 | CTX-PLN-20261214-diagnose-crash | Comandos de diagnóstico (concluído; `tail -80` do script corta a queda) |
-| CTX-PLN-20261215-n8n-memory-headroom | Opções de folga de memória (nada feito) |
+| CTX-PLN-20261215-n8n-memory-headroom | Folga de memória: medida em 23/12 e encerrada sem mudança |
 | CTX-RSK-20261214-restart-kills-executions | Risco de reinício |
 | CTX-FCT-20261220-docker-dns-after-reboot | Reinício de 20/12: n8n sem DNS externo; desde 22/12 DNS fixo no compose (falta provar num reinício) |
 

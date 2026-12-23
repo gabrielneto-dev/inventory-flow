@@ -2,8 +2,9 @@
 
 Last updated: 2026-12-23
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
-Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
+Estado do n8n conferido em: 23/12/2026 ~14h50 BRT
 
+> **23/12, ~15h:** pendências encerradas a pedido do usuário ("resolva todas"). Sobras de teste na lixeira (3 planilhas TESTE CLAUDE, pasta TESTE CLAUDE API) e 2 workflows de teste arquivados. Memória medida pelo cgroup: 516 MiB em uso real, sem OOM → plano de memória encerrado. DNS comprovado no reinício real de 22/12 22h05 (voltou sozinho em ≤15 min). Credenciais do Google encerradas: o Alerta vigia a cada 15 min. O que sobrou virou gatilho ("se acontecer"), não tarefa.
 > **23/12, ~00h30:** lembrete das ❓ (dias úteis 17h, resposta citando a foto) testado com a ❓ real de 16/12 e **aprovado na citação** (exec. 32285). Workflow `xMXqWn7MyGF0sKWs` **publicado** (`a16e165d`), primeira rodada automática 23/12 às 17h. Coluna `participante` criada em `ure - log fotos`. Roteador `e58323d8` publicado com OK do usuário: a fila grava o participante (desfazer: republicar `08bc9c31`) → `CTX-PLN-20261223-unfilled-question-reminder`.
 > **23/12:** primeira ❓ real conferida (28290, 16/12): link certo para a foto; a linha continua sem categoria/fabricante/modelo → `CTX-FCT-20261216-serial-identification-groups`.
 > **23/12:** pendência do tablet 4AC868K6A ("Sobre o aplicativo") encerrada: a linha não existe mais. As planilhas e a foto da 49700 de 16/12 estão na lixeira; a planilha viva da 49700 é de 15/12 e não tem esse serial.
@@ -63,26 +64,24 @@ Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 - **Com 5 vagas (22/12):** lotes de 40 e 26; 64 ✅ = 64 linhas = 64 seriais distintos, mais 2 ❌ esperadas → `CTX-EXP-20261222-queue-five-slots`.
 - **Com a 5b (22/12, depois desfeita):** 106 fotos; o reteste com a correção deu 40 ✅ = 40 seriais → `CTX-EXP-20261222-queue-wake-5b`.
 
-## Not proven
+## Not proven (riscos aceitos, sem tarefa)
+Não há teste marcado para estes casos: são raros ou só aparecem em uso real. Os erros ficam no n8n e o Alerta de Credenciais avisa no Configs.
 - Fila: duas rodadas pegando a mesma foto; desvio de erro das consultas do Roteador; foto que espera muito; lote > 40.
-- Etapa 5a com cota **real**, e foto real liberada de uma `espera`. O erro do Gemini e da gravação só foi simulado.
-- Texto real dos erros de rede (simulado nos testes da `5b017729`).
-- Credenciais do Google durarem mais de 7 dias (conferir depois de 28/12).
-- Alerta de credenciais com queda real; resposta à foto na aba TVs e Educatrons com foto real (sintética passou em 23/12); legenda com uma bolinha só em foto real.
-- Gatilhos das planilhas de configuração depois de uma edição, com a credencial nova.
+- Etapa 5a com cota **real**; texto real dos erros de rede e do Gemini (só simulados).
+- Alerta de credenciais com queda real; credenciais além de 7 dias (28/12): o próprio Alerta avisa se cair.
+- Formato novo com foto real: resposta na aba TVs (sintética passou em 23/12) e legenda com uma bolinha só.
+- Gatilhos das planilhas de configuração depois de uma edição.
 - Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
-- Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
-- Nova tentativa da leitura do Sheets em produção.
-- Correção da planilha duplicada em produção sem a 5b (só testada junto com ela).
-- Cofigs com a tabela `ure - comandos` falhando (a entrega duplicada real foi aprovada em 22/12, exec. 31989/31992).
-- DNS fixo no compose depois de um reinício real do servidor.
+- Nova tentativa da leitura do Sheets em produção; correção da planilha duplicada sem a 5b; Cofigs com a tabela `ure - comandos` falhando.
+- Comprovado em 23/12: DNS fixo depois de um reinício real (`CTX-FCT-20261220-docker-dns-after-reboot`).
 
 ## Broken / limited
 - **Queda de rede maior que ~10 min ainda termina em ⚠️:** são 2 devoluções de 3–4 min cada.
-- **DNS depois de um reinício do servidor** (problema de 20/12): desde 22/12 o DNS dos containers está fixo no compose. Falta provar num reinício real. Contorno, se voltar: `docker restart` do n8n e do runners → `CTX-FCT-20261220-docker-dns-after-reboot`.
+- **DNS depois de um reinício do servidor:** fixo no compose desde 22/12 e comprovado no reinício real de 22/12 22h05: voltou sozinho em ≤15 min. Uma foto nesses primeiros minutos pode dar ⚠️ → `CTX-FCT-20261220-docker-dns-after-reboot`.
 - Cofigs: duas cópias do mesmo comando no mesmo segundo ainda passariam (a checagem não é atômica). A duplicata vista em 20/12 chegou ~4,5 min depois.
 - Container do n8n limitado a 1 GiB: ~675–705 MiB parado e pico de 749,5 MiB durante um lote de 40 fotos (19/12; era 652 MiB parado em 15/12). Não precisa subir o limite por causa de lotes. Heap no padrão (sem `NODE_OPTIONS`). Pico do processo ~790 MB desde ~14/12. Folga: ~300 MiB parado, ~275 MiB no pico de lote. Com a fila só 5 fotos ficam na memória por vez, e o webhook não traz mais a foto.
   - **22/12 (cgroup, sem sudo):** ~545–557 MiB em repouso e pico de 657 MiB com 5 vagas, na chegada de 40 webhooks.
+  - **23/12 (cgroup):** 516 MiB de uso real (anon) + 299 MiB de cache liberável, sem OOM. Plano de memória encerrado.
 - Vazão com 5 vagas: ~12–14 fotos/min depois da primeira rodada; 40 fotos em 4 min 12 s (22/12). Com 3 vagas eram ~9 fotos/min. As vagas ficam paradas até a batida de 10 s. A 5b resolvia (40 fotos em 2 min 59 s), mas foi desfeita.
 - **Gemini:** primeiro 429 (excesso de pedidos) em 22/12, com a 5b; resolvido pela espera automática.
 - Samsung Go não é mais grupo só de teste: dois técnicos estão nele (e no Samsung 4).
@@ -106,23 +105,23 @@ Nenhum.
 - Regras de identificação: acerto ≥ 75%, mais de 10 casos, Gemini só lê (`CTX-DEC-20261216-serial-rule-criteria`).
 
 ## Open critical questions
-- Efeitos de `waitForSubWorkflow:true` + limite 1 → `CTX-QUE-20261214-wait-for-subworkflow-impact`
+Nenhuma. A do `waitForSubWorkflow` foi encerrada em 23/12 (resolvida pela fila própria).
 
 ## Pending user actions
-- Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
-- Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
-- Opcional: apagar a Data Table `ure - fila trava` e os workflows de teste `u3C3ckF8ywSZiRA7` e `m94CXQtn45VsJxkD` ("TESTE CLAUDE - dispara Cofigs/trava"), e a linha `TESTE-CLAUDE-0605` de `ure - comandos` (só com pedido).
-- Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
-- Opcional: pedir mais cota do Sheets ao Google → `CTX-PLN-20261214-throughput-roadmap`
-- Servidor novo, sem acesso vindo da internet: adiado, o usuário ainda não tem acesso a ele. O redirect `localhost:5678` já está no Google Cloud. Avisar quando tiver SSH; combinar como o agente vai acessar o n8n (`CTX-DEC-20261221-google-oauth-in-production`). O usuário vai reaproveitar os mesmos compose: seguir o checklist de migração em `CTX-FCT-20261214-n8n-hosting` (volumes, chave de criptografia, túnel).
-- Opcional: mandar para a lixeira as sobras do teste de 21/12 no `INVENTÁRIO 1` (`CTX-EXP-20261221-new-google-credentials`).
-- Opcional: mandar para a lixeira as sobras dos testes de 22/12 no `INVENTÁRIO 1`: a planilha 27285 atual (40 linhas) e as fotos (`CTX-EXP-20261222-queue-wake-5b`). As planilhas 27285 anteriores já estão na lixeira.
+Nenhuma (23/12).
+- Ficaram de propósito: a tabela `ure - fila trava` (serve para reaplicar a 5b), a linha `TESTE-CLAUDE-0605` de `ure - comandos` (não atrapalha) e as fotos/planilhas de teste em `INVENTÁRIO 1` (área de testes; a ida em massa para a lixeira foi bloqueada pelo modo automático em 23/12).
+- Mais cota do Sheets: não é preciso (lotes de 40–66 fotos sem cota).
+
+## Se acontecer (gatilhos, não tarefas)
+- **Aviso de credencial no Configs:** reconectar no n8n (Credentials → a credencial → Sign in with Google) → `CTX-FCT-20261221-credential-alert`.
+- **Servidor novo com SSH:** seguir o checklist de `CTX-FCT-20261214-n8n-hosting` (volumes, chave de criptografia, túnel) e reconectar o Google por `http://localhost:5678` via `ssh -L` (`CTX-DEC-20261221-google-oauth-in-production`).
+- **Cota do Sheets aparecendo:** fazer a 5c (gravação em lote) → `CTX-PLN-20261214-throughput-roadmap`.
+- **Queda por memória ou repouso (anon) acima de ~800 MiB:** reabrir `CTX-PLN-20261215-n8n-memory-headroom`.
+- **Reinício do servidor e DNS sem voltar em 15 min:** `sudo docker restart n8n-n8n-1 n8n-runners-1`.
+- **Técnico errando legenda/resposta (👀):** ver `ure - log edicoes` e explicar o formato → `CTX-FCT-20261222-caption-and-reply-format`.
+- **Lembrete de ❓ cobrando algo errado:** despublicar `xMXqWn7MyGF0sKWs` → `CTX-PLN-20261223-unfilled-question-reminder`.
+- Decisões que só mudam com pedido do usuário: reaplicar a 5b; rotação da apikey (`CTX-DEC-20261214-defer-apikey-rotation`).
 
 ## Next likely steps
-000. **Depois de 28/12:** conferir se as credenciais do Google continuam funcionando e concluir `CTX-PLN-20261216-stable-google-auth`. Próximo id de teste: `TESTE-CLAUDE-0609`.
-00. Etapa 5b testada e desfeita (`CTX-EXP-20261222-queue-wake-5b`); reaplicar só se o usuário pedir. A 5c (gravação em lote) fica adiada até aparecer cota do Sheets. Nós do Google no Cofigs e no Config ficam como estão (plano de sobrecarga encerrado em 23/12).
-0. Grupos novos, uma semana (conferido em 23/12): a primeira ❓ real (16/12, 28290) tem o link certo para a foto, mas ficou sem categoria/fabricante/modelo. Desde a fila (19/12), Tablet's e Educatron's não tiveram nenhuma foto real, e o Notebook's só teve os testes do usuário. Lembrete criado e publicado em 23/12 (item 0a1).
-0a1. **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`.
-0b. Acompanhar o uso real da legenda e da resposta pelos técnicos (`ure - log edicoes`, reações 👀) → `CTX-FCT-20261222-caption-and-reply-format`. Conferido em 23/12 às 10h: desde 22/12, nenhuma foto nem resposta real de técnico, e nenhuma execução com erro.
-1. Lotes 5/10/22/40 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
-2. Mais heap só se o uso parado passar de ~800 MiB (`CTX-PLN-20261215-n8n-memory-headroom`).
+- **23/12 às 17h:** conferir a primeira rodada automática do Lembrete de ❓ (deve cobrar só a 28290, se ninguém completou) e se a primeira foto real gravou `participante`. Próximo id de teste: `TESTE-CLAUDE-0609`.
+- Depois disso, só a próxima prioridade que o usuário escolher.

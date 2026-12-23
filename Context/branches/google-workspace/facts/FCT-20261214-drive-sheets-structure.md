@@ -41,5 +41,5 @@ Equipamentos de Hardware 993382640 · TVs e Educatrons 1616365623 · Equipamento
 
 ## Planilhas em uso em 16/12
 - 49700 / inventário 1: a planilha de 15/12 foi para a lixeira pelo usuário; o fluxo criou outra (`1PmvXfpZ_l3qhjQGbyvVaZJ1nta5zri_YW3DNHdm-2sk`, 16/12 02:19 UTC) e mandou uma duplicada para a lixeira sozinho.
-- Planilha TESTE CLAUDE "escola nova do modelo" `1JSDkNuRZeqADm7nB3DQOIANBXwk4HDllsXH5S5Mnc3s`: tem 4 linhas de teste (TESTECLAUDETV1, TESTECLAUDECPU1, TESTECLAUDELINK1, TESTECLAUDELINK2).
+- Planilha TESTE CLAUDE "escola nova do modelo" `1JSDkNuRZeqADm7nB3DQOIANBXwk4HDllsXH5S5Mnc3s`: tem 4 linhas de teste (TESTECLAUDETV1, TESTECLAUDECPU1, TESTECLAUDELINK1, TESTECLAUDELINK2). **Na lixeira desde 23/12** (as 3); para um novo teste sintético, criar outra cópia do modelo.
 - Fotos ❓ (e 👀) no Drive têm prefixo `IDENTIFICAR - ` e terminam com os 6 últimos caracteres do id da mensagem.
