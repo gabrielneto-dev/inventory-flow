@@ -7,7 +7,7 @@ tags: [n8n, workflow, serial-number, gemini, google-sheets, groups]
 status: active
 confidence: high
 created_at: 2026-12-16
-updated_at: 2026-12-21
+updated_at: 2026-12-23
 source_ids: []
 related: [CTX-DEC-20261216-serial-rule-criteria, CTX-FCT-20261214-inventory-workflow, CTX-FCT-20261214-whatsapp-groups, CTX-FCT-20261214-data-tables, CTX-RSK-20261215-no-workflow-rollback]
 valid_from: 2026-12-16
@@ -62,7 +62,8 @@ Notebooks (`serial-notebook`):
 ## ❓ (não identificado)
 - Linha gravada sem categoria/fabricante/modelo; no Educatron também sem TIPO/MODELO/DESCRIÇÃO. Motivo de revisão `serial_sem_regra` ou `educatron_sem_tipo`.
 - O número de série da linha ❓ recebe **link** para `https://drive.google.com/drive/search?q=<6 últimos caracteres do id da mensagem>`, o mesmo sufixo do nome da foto no Drive (ex.: `IDENTIFICAR - 49700 - <serial> - <data> - 1D045D.jpg`). O valor da célula continua só o serial (busca de duplicado não muda). Link de busca porque a foto é salva depois da linha.
-- Testado na planilha TESTE (link nas duas abas, busca de duplicado acha a linha). **Não testado com foto real.**
+- Testado na planilha TESTE (link nas duas abas, busca de duplicado acha a linha).
+- **Primeira ❓ real (conferida em 23/12):** 16/12 ~16h BRT, escola 28290, IV - Notebook's, serial `07ZL9QAJ600792` (sem regra). A linha foi gravada sem categoria/fabricante/modelo, e o serial tem link `.../drive/search?q=03CFD0`, o mesmo sufixo da foto `IDENTIFICAR - 28290 - ... - 03CFD0.jpg`. **Em 23/12 a linha continuava sem categoria/fabricante/modelo:** ninguém completou a ❓.
 
 ## Proteções acrescentadas na `d1b00bd3`
 - Título de tela do aparelho ("Sobre o aplicativo", "Configurações", ...) não conta como tarja: no prompt e no Validador (só nos modos novos).

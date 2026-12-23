@@ -4,6 +4,7 @@ Last updated: 2026-12-23
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
 Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 
+> **23/12:** primeira ❓ real conferida (28290, 16/12): link certo para a foto; a linha continua sem categoria/fabricante/modelo → `CTX-FCT-20261216-serial-identification-groups`.
 > **23/12:** pendência do tablet 4AC868K6A ("Sobre o aplicativo") encerrada: a linha não existe mais. As planilhas e a foto da 49700 de 16/12 estão na lixeira; a planilha viva da 49700 é de 15/12 e não tem esse serial.
 > **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado. A exec. 32084 guarda a leitura de antes; o usuário decidiu mantê-la.
 > **22/12, 23h43:** `#2 2` no Configs: o Evolution entregou o comando **duas vezes** (9 s de diferença, mesmo id); o Cofigs respondeu só uma (exec. 31989 respondeu, 31992 parou no `Comando Novo?`). WhatsApp confirmado depois da recriação do Evolution. Inventário continua 2.
@@ -67,7 +68,7 @@ Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 - Credenciais do Google durarem mais de 7 dias (conferir depois de 28/12).
 - Alerta de credenciais com queda real; resposta à foto na aba TVs e Educatrons; legenda com uma bolinha só em foto real.
 - Gatilhos das planilhas de configuração depois de uma edição, com a credencial nova.
-- ❓ com foto real (link no serial abrindo a foto); Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
+- Educatron ❓; lote nos grupos novos; consumo de tokens do `modelo_etiqueta`.
 - Lote real conferido na planilha só no grupo Samsung 4 (lotes de até 40). Tamanho máximo antes de estourar: não medido; com a fila, deixou de depender do tamanho do lote.
 - Nova tentativa da leitura do Sheets em produção.
 - Correção da planilha duplicada em produção sem a 5b (só testada junto com ela).
@@ -118,7 +119,7 @@ Nenhum.
 ## Next likely steps
 000. **Depois de 28/12:** conferir se as credenciais do Google continuam funcionando e concluir `CTX-PLN-20261216-stable-google-auth`. Próximo id de teste: `TESTE-CLAUDE-0606`.
 00. Etapa 5b testada e desfeita (`CTX-EXP-20261222-queue-wake-5b`); reaplicar só se o usuário pedir. A 5c (gravação em lote) fica adiada até aparecer cota do Sheets. Nós do Google no Cofigs e no Config: perguntar antes.
-0. Conferir a primeira ❓ real (link) e a primeira semana dos grupos novos.
+0. Grupos novos, uma semana (conferido em 23/12): a primeira ❓ real (16/12, 28290) tem o link certo para a foto, mas ficou sem categoria/fabricante/modelo. Desde a fila (19/12), Tablet's e Educatron's não tiveram nenhuma foto real, e o Notebook's só teve os testes do usuário. Decidir se a ❓ sem preencher precisa de lembrete.
 0a. Plano de proteção contra sobrecarga (em andamento) → `CTX-PLN-20261218-overload-protection`.
 0b. Acompanhar o uso real da legenda e da resposta pelos técnicos (`ure - log edicoes`, reações 👀) → `CTX-FCT-20261222-caption-and-reply-format`.
 1. Lotes 5/10/22/40 conferidos em 19/12 (`CTX-EXP-20261219-real-batches-via-queue`).
