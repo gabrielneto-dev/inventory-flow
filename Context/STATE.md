@@ -97,16 +97,14 @@ Nenhum.
 - Fila própria: 5 por vez desde 22/12 (eram 3), a cada 10 s, 3 tentativas, mesma tabela (`CTX-DEC-20261219-own-photo-queue`, substitui `CTX-DEC-20261214-no-manual-queue`).
 - Estado de escola/inventário global (`CTX-DEC-20261214-global-config-state`).
 - Rotação da apikey adiada (`CTX-DEC-20261214-defer-apikey-rotation`).
-- Repositório no GitHub público (`CTX-DEC-20261215-public-repository`).
+- Repositório no GitHub público; contatos dos arquivos antigos ficam como estão (decisão de 22/12) (`CTX-DEC-20261215-public-repository`).
 - Regras de identificação: acerto ≥ 75%, mais de 10 casos, Gemini só lê (`CTX-DEC-20261216-serial-rule-criteria`).
 
 ## Open critical questions
 - Efeitos de `waitForSubWorkflow:true` + limite 1 → `CTX-QUE-20261214-wait-for-subworkflow-impact`
 
 ## Pending user actions
-- **Decidir:**
-  - limpar o campo `mensagem` da linha `sombra` id 5 de 19/12, que ainda tem a chave de mídia de uma foto real;
-  - dados de contato em arquivos antigos do repositório: conversa de 22/12, o usuário ainda não decidiu.
+- **Decidir:** limpar o campo `mensagem` da linha `sombra` id 5 de 19/12, que ainda tem a chave de mídia de uma foto real.
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
 - Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
