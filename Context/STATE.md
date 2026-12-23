@@ -1,9 +1,10 @@
 # Project State
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 Latest checkpoint: `checkpoints/CP-20261222-1830-cofigs-command-dedup.md`
 Estado do n8n conferido em: 22/12/2026 ~23:45 BRT (02:45 UTC de 23/12)
 
+> **23/12:** pendência do tablet 4AC868K6A ("Sobre o aplicativo") encerrada: a linha não existe mais. As planilhas e a foto da 49700 de 16/12 estão na lixeira; a planilha viva da 49700 é de 15/12 e não tem esse serial.
 > **22/12, ~23h59:** campo `mensagem` da linha `sombra` id 5 (`ure - log fotos`) esvaziado a pedido do usuário (2113 → 0 caracteres; a linha continua). Workflow temporário `noBQGZZ9eKBtssXk`, exec. 32084, já arquivado. A exec. 32084 guarda a leitura de antes; o usuário decidiu mantê-la.
 > **22/12, 23h43:** `#2 2` no Configs: o Evolution entregou o comando **duas vezes** (9 s de diferença, mesmo id); o Cofigs respondeu só uma (exec. 31989 respondeu, 31992 parou no `Comando Novo?`). WhatsApp confirmado depois da recriação do Evolution. Inventário continua 2.
 > **22/12, ~18h15:** o Cofigs passou a ignorar comando repetido pelo Evolution (Cofigs `eccc2368`, tabela `ure - comandos`); testado com grupo falso → `CTX-FCT-20261222-cofigs-command-dedup`.
@@ -106,7 +107,6 @@ Nenhum.
 
 ## Pending user actions
 - Mandar para a lixeira as 3 planilhas "TESTE CLAUDE" (interface web do Drive); a "escola nova do modelo" tem 4 linhas TESTECLAUDE….
-- Conferir na planilha da 49700 a DESCRIÇÃO "Sobre o aplicativo" do tablet 4AC868K6A (se a linha ainda existir).
 - Repetir `sudo docker stats --no-stream` no servidor daqui a alguns dias para ver se o repouso cresce (o agente não tem a senha do sudo). Reabrir `CTX-PLN-20261215-n8n-memory-headroom` só se o repouso passar de ~800 MiB.
 - Opcional: apagar a Data Table `ure - fila trava` e os workflows de teste `u3C3ckF8ywSZiRA7` e `m94CXQtn45VsJxkD` ("TESTE CLAUDE - dispara Cofigs/trava"), e a linha `TESTE-CLAUDE-0605` de `ure - comandos` (só com pedido).
 - Mandar para a lixeira a pasta "TESTE CLAUDE API (pode ir para a lixeira)" no Drive (teste do HTTP, 19/12).
